@@ -40,10 +40,10 @@ class FileForm
                     ->columnSpan(2)
                     ->schema([
                         TextEntry::make('id')
-                            ->label('ID')
+                            ->label('ИД')
                             ->visibleOn('edit'),
                         Fields::title('title', 'Назив'),
-                        Fields::slug()
+                        Fields::slug('dokumenta')
                             ->helperText('Од ове адресе се прави линк за преузимање на сајту, нпр. /dokumenta/raspored-zvonjenja.'),
                         FileUpload::make('path')
                             ->label('Фајл')

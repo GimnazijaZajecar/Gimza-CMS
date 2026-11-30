@@ -32,7 +32,7 @@ class CategoriesTable
                     ->label('Број чланака')
                     ->sortable(),
                 TextColumn::make('slug')
-                    ->label('URL адреса')
+                    ->label('Адреса на сајту')
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('created_at')
                     ->label('Направљено')

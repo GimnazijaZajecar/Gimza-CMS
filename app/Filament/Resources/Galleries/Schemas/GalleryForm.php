@@ -28,7 +28,7 @@ class GalleryForm
                     ->columnSpan(2)
                     ->schema([
                         Fields::title(),
-                        Fields::slug(),
+                        Fields::slug('galerija'),
                         Textarea::make('description')
                             ->label('Опис')
                             ->rows(3)

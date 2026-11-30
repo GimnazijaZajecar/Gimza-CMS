@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 class MenuItem extends Model
 {
@@ -67,5 +68,66 @@ class MenuItem extends Model
     public function getHrefAttribute(): ?string
     {
         return $this->page ? $this->page->path : $this->url;
+    }
+
+    /**
+     * Видљиве ставке једног менија са подставкама, поређане за приказ на сајту.
+     *
+     * @return Collection<int, MenuItem>
+     */
+    public static function tree(MenuLocation $menu): Collection
+    {
+        return static::query()
+            ->inMenu($menu)
+            ->whereNull('parent_id')
+            ->where('is_active', true)
+            ->with(['page', 'children' => fn ($query) => $query->where('is_active', true)->with('page')])
+            ->orderBy('order')
+            ->get()
+            ->filter(fn (MenuItem $item): bool => $item->isVisible())
+            ->each(fn (MenuItem $item) => $item->setRelation('children', $item->children->filter->isVisible()->values()))
+            ->values();
+    }
+
+    /**
+     * Ставка која води на искључену страницу не приказује се на сајту.
+     */
+    public function isVisible(): bool
+    {
+        return $this->page_id ? (bool) $this->page?->is_active : filled($this->url);
+    }
+
+    public function opensInNewTab(): bool
+    {
+        return $this->is_external && ! $this->page_id;
+    }
+
+    /**
+     * Да ли ставка води на страницу коју посетилац управо гледа.
+     */
+    public function isCurrent(): bool
+    {
+        $href = $this->href;
+
+        if (blank($href) || ! str_starts_with($href, '/') || $this->opensInNewTab()) {
+            return false;
+        }
+
+        $target = rtrim(parse_url($href, PHP_URL_PATH) ?: '/', '/') ?: '/';
+        $path = request()->path() === '/' ? '/' : '/'.request()->path();
+
+        $pathMatches = $target === '/'
+            ? $path === '/'
+            : ($path === $target || str_starts_with($path, $target.'/'));
+
+        // Линк са упитом (нпр. /vesti?vrsta=uspeh) важи само ако се и упит поклапа.
+        parse_str((string) parse_url($href, PHP_URL_QUERY), $query);
+
+        return $pathMatches && collect($query)->every(fn ($value, $key): bool => request()->query($key) === $value);
+    }
+
+    public function hasCurrentChild(): bool
+    {
+        return $this->children->contains(fn (MenuItem $child): bool => $child->isCurrent());
     }
 }

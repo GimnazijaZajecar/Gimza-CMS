@@ -2,9 +2,13 @@
 
 namespace App\Providers;
 
+use App\Enums\MenuLocation;
+use App\Models\MenuItem;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -38,5 +42,17 @@ class AppServiceProvider extends ServiceProvider
             ->firstDayOfWeek(1)
             ->defaultDateDisplayFormat('d.m.Y.')
             ->defaultDateTimeDisplayFormat('d.m.Y. H:i'));
+
+        // Јавни сајт: менији и подаци о школи за заглавље и подножје.
+        View::composer('site.layout', function (\Illuminate\View\View $view): void {
+            $view->with([
+                'mainMenu' => MenuItem::tree(MenuLocation::Glavni),
+                'footerMenu' => MenuItem::tree(MenuLocation::Podnozje),
+                'school' => config('gimza.school'),
+            ]);
+        });
+
+        // @admin ... @endadmin: део сајта који види само пријављени администратор.
+        Blade::if('admin', fn (): bool => (bool) auth()->user()?->isAdmin());
     }
 }

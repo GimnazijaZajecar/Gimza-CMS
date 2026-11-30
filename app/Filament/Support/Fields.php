@@ -4,11 +4,13 @@ namespace App\Filament\Support;
 
 use App\Support\Slug;
 use App\Support\WebpImage;
+use Closure;
 use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Illuminate\Support\Str;
 use Livewire\Component as Livewire;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
@@ -25,12 +27,32 @@ class Fields
         return $field
             ->live(onBlur: true)
             ->afterStateUpdated(function (Livewire $livewire, Field $component): void {
-                $livewire->validateOnly($component->getStatePath());
+                static::validateField($livewire, $component);
             });
     }
 
     /**
-     * Наслов који при прављењу новог записа сам попуњава URL адресу.
+     * Проверава једно поље са истим порукама као при чувању. Без овога Livewire
+     * прескаче поруке из validationMessages() и пише општу поруку.
+     */
+    public static function validateField(Livewire $livewire, Field $component): void
+    {
+        $messages = [];
+        $component->dehydrateValidationMessages($messages);
+
+        $livewire->validateOnly($component->getStatePath(), messages: $messages);
+    }
+
+    /**
+     * Почетак адресе на сајту, без http:// (нпр. gimza-cms.test/galerija/).
+     */
+    public static function siteAddress(string $path = ''): string
+    {
+        return rtrim(Str::after(url($path), '://'), '/').'/';
+    }
+
+    /**
+     * Наслов који при прављењу новог записа сам попуњава адресу на сајту.
      */
     public static function title(string $name = 'title', string $label = 'Наслов'): TextInput
     {
@@ -41,7 +63,7 @@ class Fields
             ->maxLength(255)
             ->live(onBlur: true)
             ->afterStateUpdated(function (Livewire $livewire, TextInput $component, Get $get, Set $set, ?string $state, string $operation): void {
-                $livewire->validateOnly($component->getStatePath());
+                static::validateField($livewire, $component);
 
                 if ($operation === 'create' || blank($get('slug'))) {
                     $set('slug', Slug::make($state));
@@ -50,19 +72,27 @@ class Fields
     }
 
     /**
-     * URL адреса (slug) – део адресе на сајту, нпр. /vesti/dan-skole.
+     * Адреса на сајту (slug), нпр. dan-skole у /galerija/dan-skole.
+     *
+     * @param  string|Closure|null  $path  Део адресе испред (нпр. 'galerija'), приказује се
+     *                                     испред поља да би се видела цела адреса.
      */
-    public static function slug(): TextInput
+    public static function slug(string|Closure|null $path = null): TextInput
     {
         return static::validateOnBlur(
             TextInput::make('slug')
-                ->label('URL адреса')
+                ->label('Адреса на сајту')
+                ->prefix(function (TextInput $component) use ($path): ?string {
+                    $path = $path instanceof Closure ? $component->evaluate($path) : $path;
+
+                    return $path === null ? null : static::siteAddress($path);
+                })
                 ->helperText('Попуњава се сама од наслова. Дозвољена су мала латинична слова, бројеви и цртице.')
                 ->required()
                 ->maxLength(255)
                 ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                 ->validationMessages([
-                    'regex' => 'URL адреса сме да садржи само мала латинична слова, бројеве и цртице (нпр. dan-skole-2026).',
+                    'regex' => 'Адреса на сајту сме да садржи само мала латинична слова, бројеве и цртице (нпр. dan-skole-2026). Линк ка другом сајту се не уписује овде.',
                 ])
                 ->unique(ignoreRecord: true)
         );

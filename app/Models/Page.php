@@ -15,6 +15,23 @@ class Page extends Model
 {
     use HasSlug;
 
+    /**
+     * Адресе које користи сам сајт (routes/web.php). Страница не може да их добије,
+     * јер би је сајт заклонио.
+     */
+    public const RESERVED_SLUGS = [
+        'admin',
+        'dogadjaji',
+        'dokumenta',
+        'galerija',
+        'kolektiv',
+        'livewire',
+        'raspored-provera',
+        'storage',
+        'up',
+        'vesti',
+    ];
+
     protected $fillable = [
         'title',
         'slug',
@@ -28,6 +45,16 @@ class Page extends Model
         return [
             'is_active' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        // Ако се адреса направи сама од наслова (нпр. „Вести“ → vesti), не сме да буде заузета.
+        static::saving(function (Page $page): void {
+            if (in_array($page->slug, self::RESERVED_SLUGS, true)) {
+                $page->slug = static::makeUniqueSlug($page->slug.'-stranica', $page);
+            }
+        });
     }
 
     public function parent(): BelongsTo

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Exams\Pages;
 
 use App\Filament\Resources\Exams\ExamResource;
+use App\Filament\Support\SiteLink;
 use App\Models\SchoolClass;
 use App\Support\ExamSchedule;
 use App\Support\ExamScheduleExport;
@@ -92,6 +93,7 @@ class ListExams extends ListRecords
                         ->download($path, 'raspored-provera-'.now()->format('Y-m-d').'.xlsx')
                         ->deleteFileAfterSend();
                 }),
+            SiteLink::action(fn (): string => route('raspored-provera'), 'Распоред на сајту'),
             CreateAction::make()->label('Закажи проверу'),
         ];
     }

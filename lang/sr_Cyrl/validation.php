@@ -10,7 +10,7 @@ return [
 
     'accepted' => 'Поље :attribute мора бити прихваћено.',
     'accepted_if' => 'Поље :attribute мора бити прихваћено када је :other :value.',
-    'active_url' => 'Поље :attribute мора бити исправан URL.',
+    'active_url' => 'Поље :attribute мора бити исправан и доступан линк.',
     'after' => 'Поље :attribute мора бити датум после :date.',
     'after_or_equal' => 'Поље :attribute мора бити датум једнак или после :date.',
     'alpha' => 'Поље :attribute сме да садржи само слова.',
@@ -159,7 +159,7 @@ return [
     'unique' => 'Ова вредност за :attribute већ постоји.',
     'uploaded' => 'Отпремање фајла :attribute није успело.',
     'uppercase' => 'Поље :attribute мора бити написано великим словима.',
-    'url' => 'Поље :attribute мора бити исправан линк (URL).',
+    'url' => 'Поље :attribute мора бити исправан линк (нпр. https://www.gimza.edu.rs).',
     'ulid' => 'Поље :attribute мора бити исправан ULID.',
     'uuid' => 'Поље :attribute мора бити исправан UUID.',
 

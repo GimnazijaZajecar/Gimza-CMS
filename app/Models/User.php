@@ -78,6 +78,18 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return trim("{$this->first_name} {$this->last_name}") ?: $this->name;
     }
 
+    /**
+     * Иницијали за слику на сајту када корисник нема фотографију (нпр. „ЈЈ“).
+     */
+    public function getInitialsAttribute(): string
+    {
+        return collect(preg_split('/\s+/u', $this->full_name) ?: [])
+            ->filter()
+            ->take(2)
+            ->map(fn (string $part): string => mb_strtoupper(mb_substr($part, 0, 1)))
+            ->join('');
+    }
+
     public function subjects(): BelongsToMany
     {
         return $this->belongsToMany(Subject::class, 'staff_subject', 'staff_id', 'subject_id')->withTimestamps();

@@ -14,6 +14,7 @@ use App\Filament\Resources\Categories\Pages\CreateCategory;
 use App\Filament\Resources\Categories\Pages\EditCategory;
 use App\Filament\Resources\Exams\ExamResource;
 use App\Filament\Resources\Exams\Pages\CreateExam;
+use App\Filament\Resources\Galleries\Pages\CreateGallery;
 use App\Filament\Resources\MenuItems\Pages\EditMenuItem;
 use App\Filament\Resources\Pages\Pages\EditPage;
 use App\Models\Article;
@@ -240,5 +241,20 @@ class AdminFormsTest extends TestCase
         $this->assertSame('novo.ime', $this->admin->username);
         $this->assertSame('+381 19 123 456', $this->admin->phone);
         $this->assertNotSame('drugi@gimza.test', $this->admin->email);
+    }
+
+    public function test_site_address_field_shows_the_full_address_and_a_clear_message_on_blur(): void
+    {
+        $component = Livewire::test(CreateGallery::class)
+            ->fillForm(['title' => 'Кафатон'])
+            ->assertFormSet(['slug' => 'kafaton'])
+            ->assertSee('/galerija/')
+            // Линк ка албуму унет у погрешно поље: порука мора да објасни шта не ваља.
+            ->set('data.slug', 'https://photos.app.goo.gl/5Z5NUt97d4BiBM3h6');
+
+        $message = $component->errors()->first('data.slug');
+
+        $this->assertStringContainsString('Адреса на сајту сме да садржи само мала латинична слова', $message);
+        $this->assertStringContainsString('Линк ка другом сајту се не уписује овде.', $message);
     }
 }

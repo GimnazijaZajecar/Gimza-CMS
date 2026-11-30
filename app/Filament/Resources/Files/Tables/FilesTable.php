@@ -23,7 +23,7 @@ class FilesTable
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('id')
-                    ->label('ID')
+                    ->label('ИД')
                     ->sortable(),
                 TextColumn::make('title')
                     ->label('Назив')
@@ -31,10 +31,10 @@ class FilesTable
                     ->sortable()
                     ->limit(45),
                 TextColumn::make('slug')
-                    ->label('URL адреса')
+                    ->label('Адреса на сајту')
                     ->searchable()
                     ->copyable()
-                    ->copyMessage('URL адреса је копирана'),
+                    ->copyMessage('Адреса је копирана'),
                 TextColumn::make('extension')
                     ->label('Врста')
                     ->badge()

@@ -24,7 +24,12 @@ class PageForm
                     ->columnSpan(2)
                     ->schema([
                         Fields::title(),
-                        Fields::slug(),
+                        Fields::slug('')
+                            ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                                if (in_array($value, Page::RESERVED_SLUGS, true)) {
+                                    $fail('Адресу /'.$value.' већ користи сајт (нпр. новости или галерија). Изаберите другу адресу.');
+                                }
+                            }),
                     ]),
 
                 Section::make('Положај на сајту')

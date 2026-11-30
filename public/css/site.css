@@ -1,0 +1,1931 @@
+/*
+ * Пробни сајт Гимназије Зајечар
+ *
+ * Изглед по узору на школску свеску: папир на квадратиће, плаво мастило и
+ * црвена линија маргине. Фајл се учитава директно, без build корака.
+ *
+ * Фонтови: Vollkorn (наслови) и Source Sans 3 (текст), лиценца SIL OFL
+ * (public/fonts/site). Оба имају српске облике ћириличних слова у курзиву
+ * (б, г, д, п, т), који се укључују са lang="sr-Cyrl" у layout-у.
+ *
+ * Садржај:
+ *   1. Фонтови и основна подешавања
+ *   2. Део 1: трака за уреднике, заглавље, мени, подножје
+ *   3. Заједнички елементи (дугмад, обрасци, спискови, табеле)
+ *   4. Део 2: почетна
+ *   5. Делови 3 и 4: вести, чланак, догађаји
+ *   6. Део 5: колектив
+ *   7. Део 6: галерија
+ *   8. Део 7: странице и документа
+ *   9. Распоред провера
+ *  10. Мањи екрани
+ */
+
+/* ---------- 1. Фонтови и основна подешавања ---------- */
+
+@font-face {
+    font-family: 'Vollkorn';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('../fonts/site/vollkorn-cyrillic-wght-normal.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+    font-family: 'Vollkorn';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('../fonts/site/vollkorn-latin-ext-wght-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Vollkorn';
+    font-style: normal;
+    font-weight: 400 900;
+    font-display: swap;
+    src: url('../fonts/site/vollkorn-latin-wght-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/site/source-sans-3-cyrillic-wght-normal.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/site/source-sans-3-latin-ext-wght-normal.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: normal;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/site/source-sans-3-latin-wght-normal.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: italic;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/site/source-sans-3-cyrillic-wght-italic.woff2') format('woff2');
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+    font-family: 'Source Sans 3';
+    font-style: italic;
+    font-weight: 200 900;
+    font-display: swap;
+    src: url('../fonts/site/source-sans-3-latin-wght-italic.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+    /* Папир и мастило */
+    --paper: #f5f7fb;
+    --surface: #ffffff;
+    --ink: #2643a6;
+    --ink-dark: #1b2f78;
+    --ink-tint: #eaeef9;
+    --red: #c0362d;
+    --margin-line: #e26a60;
+    --text: #1e2430;
+    --text-soft: #3a4252;
+    --muted: #5b6475;
+    --rule: #dfe4ee;
+    --rule-strong: #c6cfdf;
+    --grid: rgba(38, 67, 166, 0.075);
+    --ruled-line: rgba(38, 67, 166, 0.16);
+
+    --font-heading: 'Vollkorn', Georgia, 'Times New Roman', serif;
+    --font-text: 'Source Sans 3', 'Segoe UI', Roboto, 'Noto Sans', Arial, sans-serif;
+
+    --max: 1180px;
+    --radius: 6px;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--text);
+    font-family: var(--font-text);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+a {
+    color: var(--ink);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+}
+
+a:hover {
+    color: var(--ink-dark);
+    text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0 0 0.5em;
+    color: var(--text);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+h1 {
+    font-size: clamp(2.125rem, 1.55rem + 2vw, 3rem);
+    font-weight: 650;
+}
+
+h2 {
+    font-size: clamp(1.5rem, 1.3rem + 0.7vw, 1.875rem);
+}
+
+h3 {
+    font-size: 1.3125rem;
+}
+
+p {
+    margin: 0 0 1em;
+}
+
+.container {
+    width: min(100% - 2.5rem, var(--max));
+    margin-inline: auto;
+}
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: absolute;
+    z-index: 100;
+    top: -4rem;
+    left: 1rem;
+    padding: 0.6rem 1rem;
+    background: var(--surface);
+    border: 2px solid var(--ink);
+    font-weight: 600;
+}
+
+.skip-link:focus {
+    top: 1rem;
+}
+
+/* Папир на квадратиће (математичка свеска) */
+.grid-paper {
+    background-color: var(--surface);
+    background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-position: -1px -1px;
+    background-size: 1.5rem 1.5rem;
+}
+
+/* ---------- 2. Део 1: трака за уреднике, заглавље, мени, подножје ---------- */
+
+.admin-bar {
+    background: var(--ink-dark);
+    color: #fff;
+    font-size: 0.9375rem;
+}
+
+.admin-bar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1.5rem;
+    padding-block: 0.5rem;
+}
+
+.admin-bar-user {
+    margin-right: auto;
+    color: #d7def3;
+}
+
+.admin-bar a,
+.admin-bar button {
+    color: #fff;
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.45);
+    text-underline-offset: 0.18em;
+}
+
+.admin-bar a:hover,
+.admin-bar button:hover {
+    text-decoration-color: #fff;
+}
+
+.admin-bar form {
+    margin: 0;
+}
+
+.admin-bar button {
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.admin-bar :focus-visible {
+    outline-color: #fff;
+}
+
+.masthead {
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule);
+}
+
+.masthead-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding-block: 1.25rem 1.1rem;
+}
+
+/* Назив школе уз црвену линију маргине */
+.wordmark {
+    display: grid;
+    gap: 0.15rem;
+    padding-left: 0.9rem;
+    border-left: 3px solid var(--margin-line);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.wordmark:hover {
+    color: var(--text);
+}
+
+.wordmark-name {
+    font-family: var(--font-heading);
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    font-weight: 700;
+    line-height: 1.05;
+}
+
+.wordmark-note {
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.header-search {
+    display: flex;
+}
+
+.header-search input {
+    width: 15rem;
+    border-right: 0;
+    border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.header-search button {
+    border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.nav-toggle {
+    display: none;
+}
+
+.nav {
+    border-top: 1px solid var(--rule);
+}
+
+.nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-item {
+    position: relative;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: -1px;
+    padding: 0.85rem 0.8rem;
+    border-bottom: 3px solid transparent;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nav-item:first-child > .nav-link {
+    padding-left: 0;
+}
+
+.nav-link:hover {
+    color: var(--ink);
+}
+
+.nav-item.is-current > .nav-link {
+    border-bottom-color: var(--ink);
+    color: var(--ink);
+}
+
+.has-children > .nav-link::after {
+    content: '';
+    width: 0.4em;
+    height: 0.4em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    opacity: 0.55;
+    transform: translateY(-0.15em) rotate(45deg);
+}
+
+.nav-sub {
+    position: absolute;
+    z-index: 30;
+    top: 100%;
+    left: 0;
+    display: none;
+    min-width: 16rem;
+    margin: 0;
+    padding: 0.4rem 0;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 3px solid var(--ink);
+    box-shadow: 0 14px 30px rgba(30, 36, 48, 0.12);
+}
+
+.nav-item:hover > .nav-sub,
+.nav-item:focus-within > .nav-sub {
+    display: block;
+}
+
+.nav-sub-link {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.nav-sub-link:hover,
+.nav-sub-link[aria-current='page'] {
+    background: var(--ink-tint);
+    color: var(--ink-dark);
+}
+
+.icon-external {
+    flex: none;
+    width: 0.8em;
+    height: 0.8em;
+    margin-left: 0.3em;
+    opacity: 0.65;
+    vertical-align: -0.05em;
+}
+
+.site-footer {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 2rem 3rem;
+    padding-block: 2.5rem 2rem;
+}
+
+.footer-name {
+    margin-bottom: 0.6rem;
+    padding-left: 0.75rem;
+    border-left: 3px solid var(--margin-line);
+    font-family: var(--font-heading);
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.footer-school address {
+    color: var(--text-soft);
+    font-style: normal;
+    line-height: 1.75;
+}
+
+.footer-heading {
+    margin-bottom: 0.6rem;
+    color: var(--muted);
+    font-family: var(--font-text);
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.footer-links ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2;
+    column-gap: 1.5rem;
+}
+
+.footer-links li {
+    margin-bottom: 0.45rem;
+    break-inside: avoid;
+}
+
+.footer-about p {
+    color: var(--text-soft);
+}
+
+.footer-bottom {
+    padding-block: 1rem 1.5rem;
+    border-top: 1px solid var(--rule);
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+/* ---------- 3. Заједнички елементи ---------- */
+
+.page {
+    padding-block: clamp(2rem, 4vw, 3rem) 1rem;
+}
+
+/* Наслов странице уз црвену линију маргине */
+.page-head {
+    max-width: 48rem;
+    margin-bottom: 2rem;
+    padding-left: 1rem;
+    border-left: 3px solid var(--margin-line);
+}
+
+.page-head h1 {
+    margin-bottom: 0.3em;
+}
+
+.lead {
+    margin: 0;
+    color: var(--muted);
+    font-size: 1.1875rem;
+}
+
+.section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.section-head h2 {
+    margin: 0;
+}
+
+.section-head a {
+    font-weight: 600;
+}
+
+.button,
+.header-search button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    border-radius: var(--radius);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.button:hover,
+.header-search button:hover {
+    background: var(--ink-dark);
+    border-color: var(--ink-dark);
+    color: #fff;
+}
+
+.button-quiet {
+    background: transparent;
+    color: var(--ink);
+}
+
+.button-quiet:hover {
+    background: var(--ink-tint);
+    color: var(--ink-dark);
+}
+
+.button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+input[type='search'],
+input[type='text'],
+select {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    color: var(--text);
+    font: inherit;
+}
+
+select {
+    max-width: 100%;
+    padding-right: 2.25rem;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%235b6475' stroke-width='1.6'/%3E%3C/svg%3E");
+    background-position: right 0.8rem center;
+    background-repeat: no-repeat;
+    background-size: 0.75rem;
+}
+
+input:focus-visible,
+select:focus-visible {
+    border-color: var(--ink);
+    outline: 3px solid rgba(38, 67, 166, 0.3);
+    outline-offset: 0;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem 1.25rem;
+    margin-bottom: 2rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+}
+
+.field {
+    display: grid;
+    gap: 0.3rem;
+}
+
+.field label {
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.field-grow {
+    flex: 1 1 16rem;
+}
+
+.field-grow input {
+    width: 100%;
+}
+
+.filters-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+}
+
+.result-count {
+    margin-bottom: 0.75rem;
+    color: var(--muted);
+}
+
+.empty {
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    background: var(--surface);
+    border: 1px dashed var(--rule-strong);
+    color: var(--muted);
+}
+
+.notice {
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    background: #fdf0ef;
+    border-left: 4px solid var(--red);
+    color: #7c241d;
+}
+
+.breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.breadcrumbs li + li::before {
+    content: '›';
+    margin-right: 0.5rem;
+    color: var(--rule-strong);
+}
+
+.breadcrumbs a {
+    color: var(--muted);
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.meta a {
+    color: var(--muted);
+}
+
+.tag {
+    display: inline-block;
+    padding: 0 0.55rem;
+    background: var(--ink-tint);
+    border-radius: 999px;
+    color: var(--ink-dark);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.tag-uspeh {
+    background: #e3f1e7;
+    color: #1d6236;
+}
+
+.tag-dogadjaj {
+    background: #fbe8e6;
+    color: #9e2b23;
+}
+
+.tag-projekat {
+    background: #eeeaf8;
+    color: #4a3794;
+}
+
+.tag-tekst {
+    background: #eef0f3;
+    color: #4a5263;
+}
+
+/* Списак „као у свесци“: датум у маргини, лево од црвене линије */
+.ledger {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule-strong);
+}
+
+.ledger-item {
+    display: grid;
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    border-bottom: 1px solid var(--rule);
+}
+
+.ledger-date {
+    display: flex;
+    font-variant-numeric: lining-nums tabular-nums;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 1.05rem 0.9rem 1rem 0;
+    border-right: 2px solid var(--margin-line);
+    color: var(--ink);
+    font-family: var(--font-heading);
+    line-height: 1.2;
+    text-align: right;
+}
+
+.ledger-day {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.ledger-year {
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.ledger-body {
+    min-width: 0;
+    padding: 1rem 0 1.1rem 1.1rem;
+}
+
+/* Највише око 75 знакова у реду, да се текст лако чита */
+.ledger-title,
+.ledger-excerpt {
+    max-width: 46rem;
+}
+
+.ledger-title {
+    margin: 0 0 0.3rem;
+    font-size: 1.3125rem;
+}
+
+.ledger-title a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.ledger-title a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.ledger-excerpt {
+    display: -webkit-box;
+    margin: 0 0 0.5rem;
+    overflow: hidden;
+    color: var(--text-soft);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+/* Лист из свеске на линије, уместо слике која није додата */
+.sheet {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 2rem 1.5rem 2rem 4.5rem;
+    background-color: var(--surface);
+    background-image:
+        linear-gradient(90deg, transparent 3.25rem, var(--margin-line) 3.25rem, var(--margin-line) calc(3.25rem + 2px), transparent calc(3.25rem + 2px)),
+        linear-gradient(transparent calc(2.25rem - 1px), var(--ruled-line) calc(2.25rem - 1px));
+    background-size: 100% 100%, 100% 2.25rem;
+}
+
+.sheet-date {
+    position: absolute;
+    top: 0;
+    right: 1.25rem;
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-variant-numeric: lining-nums;
+    line-height: 2.25rem;
+}
+
+.sheet-label {
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+    font-weight: 600;
+    line-height: 2.25rem;
+}
+
+.table {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-collapse: collapse;
+}
+
+.table th,
+.table td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+}
+
+.table thead th {
+    background: #f7f8fc;
+    border-bottom: 2px solid var(--rule-strong);
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.pagination-pages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pagination-step,
+.pagination-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    text-decoration: none;
+}
+
+.pagination-page[aria-current='page'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+    font-weight: 600;
+}
+
+.pagination-step.is-disabled {
+    color: var(--muted);
+    opacity: 0.5;
+}
+
+.pagination-gap {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.25rem;
+    color: var(--muted);
+}
+
+/* Текст чланка из уређивача (RichEditor) */
+.prose {
+    max-width: 42rem;
+    font-size: 1.125rem;
+    line-height: 1.7;
+}
+
+.prose h2 {
+    margin: 1.6em 0 0.5em;
+    font-size: 1.625rem;
+}
+
+.prose h3 {
+    margin: 1.4em 0 0.4em;
+    font-size: 1.3125rem;
+}
+
+.prose ul,
+.prose ol {
+    margin: 0 0 1em;
+    padding-left: 1.3em;
+}
+
+.prose li {
+    margin-bottom: 0.3em;
+}
+
+.prose li::marker {
+    color: var(--ink);
+}
+
+.prose blockquote {
+    margin: 1.5em 0;
+    padding: 0.2em 0 0.2em 1.25em;
+    border-left: 3px solid var(--margin-line);
+    color: var(--text-soft);
+    font-size: 1.1875rem;
+}
+
+.prose a {
+    overflow-wrap: anywhere;
+}
+
+.prose > :first-child {
+    margin-top: 0;
+}
+
+.prose > :last-child {
+    margin-bottom: 0;
+}
+
+/* ---------- 4. Део 2: почетна ---------- */
+
+.hero {
+    padding-block: clamp(2rem, 5vw, 3.75rem);
+    border-bottom: 1px solid var(--rule);
+}
+
+.hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+/* Лист положен на папир: оштра сенка уместо замућене */
+.hero-media {
+    display: block;
+    aspect-ratio: 4 / 3;
+    text-decoration: none;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    box-shadow: 8px 8px 0 var(--ink-tint);
+}
+
+.hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.hero-title {
+    margin: 0.5rem 0 1rem;
+    font-size: clamp(2rem, 1.35rem + 2.3vw, 3.125rem);
+    font-weight: 650;
+    line-height: 1.08;
+}
+
+.hero-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.hero-title a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+}
+
+.hero-excerpt {
+    max-width: 34rem;
+    margin-bottom: 1.5rem;
+    color: var(--text-soft);
+    font-size: 1.1875rem;
+}
+
+.hero-more {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 0 2.5rem;
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule-strong);
+}
+
+.hero-more-item {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 1rem 0.25rem;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.hero-more-date {
+    font-variant-numeric: lining-nums tabular-nums;
+    padding-right: 0.8rem;
+    border-right: 2px solid var(--margin-line);
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+.hero-more-title {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.hero-more-item:hover .hero-more-title {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.home-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-block: clamp(2.5rem, 5vw, 3.75rem) 0;
+}
+
+.home-side > section + section {
+    margin-top: 2.75rem;
+}
+
+.home-side h2 {
+    font-size: 1.625rem;
+}
+
+.quick-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule-strong);
+}
+
+.quick-links li {
+    border-bottom: 1px solid var(--rule);
+}
+
+.quick-link {
+    display: flex;
+    align-items: center;
+    padding: 0.75rem 0;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.quick-link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.home-gallery {
+    padding-top: clamp(2.5rem, 5vw, 3.75rem);
+}
+
+/* ---------- 5. Делови 3 и 4: вести, чланак, догађаји ---------- */
+
+.article-head {
+    max-width: 48rem;
+    margin-bottom: 1.75rem;
+}
+
+.article-head h1 {
+    margin: 0.75rem 0 0.5rem;
+}
+
+.article-date {
+    margin: 0;
+    color: var(--muted);
+}
+
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2.5rem;
+    max-width: 42rem;
+    margin: 0 0 2rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--red);
+}
+
+.facts dt {
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.facts dd {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 1.1875rem;
+    font-weight: 600;
+}
+
+.article-image {
+    max-width: 48rem;
+    margin: 0 0 2rem;
+}
+
+.article-image img {
+    width: 100%;
+    border: 1px solid var(--rule);
+}
+
+.article-actions {
+    margin-top: 2rem;
+}
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tag-list a {
+    display: inline-block;
+    padding: 0.2rem 0.8rem;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 0.9375rem;
+    text-decoration: none;
+}
+
+.tag-list a:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+.related {
+    padding-top: 2.5rem;
+}
+
+/* Датум догађаја као лист са стоног календара */
+.event {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--rule);
+}
+
+.event-date {
+    font-variant-numeric: lining-nums;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 4rem;
+    padding: 0.35rem 0.25rem;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-top: 4px solid var(--red);
+    font-family: var(--font-heading);
+    line-height: 1;
+    text-align: center;
+}
+
+.event-day {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.event-month {
+    margin-top: 0.25rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.1;
+}
+
+.event-title {
+    margin: 0.1rem 0 0.25rem;
+    font-size: 1.1875rem;
+}
+
+.event-title a {
+    color: var(--text);
+    text-decoration: none;
+}
+
+.event-title a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.event-meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.events-block {
+    max-width: 48rem;
+}
+
+.events-block + .events-block {
+    margin-top: 3rem;
+}
+
+.events-block h2 {
+    margin-bottom: 0.75rem;
+}
+
+/* ---------- 6. Део 5: колектив ---------- */
+
+.people {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 0 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule-strong);
+}
+
+.person {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--rule);
+}
+
+.person-photo {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.person-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ink-tint);
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.person-name {
+    margin: 0.2rem 0 0.1rem;
+    font-size: 1.1875rem;
+}
+
+.person-title {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.person-subjects {
+    margin: 0.35rem 0 0;
+    color: var(--text-soft);
+    font-size: 0.9375rem;
+}
+
+/* ---------- 7. Део 6: галерија ---------- */
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 2rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gallery-card {
+    display: block;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.gallery-cover {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+}
+
+.gallery-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-placeholder {
+    display: flex;
+    align-items: flex-end;
+    height: 100%;
+    padding: 0.6rem 0.9rem;
+}
+
+.gallery-placeholder span {
+    font-variant-numeric: oldstyle-nums;
+    color: var(--ink);
+    font-family: var(--font-heading);
+    font-size: 2.25rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.gallery-card:hover .gallery-cover {
+    border-color: var(--ink);
+}
+
+.gallery-title {
+    display: block;
+    margin-top: 0.65rem;
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.gallery-card:hover .gallery-title {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.gallery-meta {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-size: 0.9375rem;
+}
+
+.gallery-description {
+    margin-bottom: 2rem;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.75rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    list-style: none;
+}
+
+.photo-grid a {
+    display: block;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: var(--ink-tint);
+}
+
+.photo-grid img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Увећана фотографија (public/js/site.js) */
+.lightbox {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+}
+
+.lightbox::backdrop {
+    background: rgba(245, 247, 251, 0.97);
+}
+
+.lightbox-figure {
+    display: grid;
+    place-items: center;
+    gap: 0.75rem;
+    height: 100%;
+    margin: 0;
+    padding: 4.5rem 4.5rem 2rem;
+}
+
+.lightbox-figure img {
+    max-width: 100%;
+    max-height: calc(100vh - 9rem);
+    object-fit: contain;
+    border: 1px solid var(--rule-strong);
+    box-shadow: 8px 8px 0 var(--ink-tint);
+}
+
+.lightbox figcaption {
+    color: var(--muted);
+}
+
+.lightbox button {
+    position: fixed;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    color: var(--text);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.lightbox button:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+}
+
+.lightbox-close {
+    top: 1rem;
+    right: 1rem;
+}
+
+.lightbox-prev,
+.lightbox-next {
+    top: 50%;
+    font-size: 1.5rem !important;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+
+.lightbox-prev {
+    left: 1rem;
+}
+
+.lightbox-next {
+    right: 1rem;
+}
+
+/* ---------- 8. Део 7: странице и документа ---------- */
+
+.page-layout.has-section-nav {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4rem);
+}
+
+.section-nav {
+    position: sticky;
+    top: 1.5rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--rule-strong);
+}
+
+.section-nav-title {
+    color: var(--text);
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.section-nav ul {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.section-nav li a {
+    display: block;
+    padding: 0.3rem 0;
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.section-nav a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.section-nav a[aria-current='page'] {
+    margin-left: -1rem;
+    padding-left: calc(1rem - 3px);
+    border-left: 3px solid var(--ink);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.page-main {
+    min-width: 0;
+    max-width: 48rem;
+}
+
+.page-main > .page-head {
+    margin-bottom: 1.5rem;
+}
+
+.page-text + .page-text,
+.page-text + .page-list,
+.page-list + .page-text {
+    margin-top: 2.5rem;
+}
+
+.page-text > h2 {
+    margin-bottom: 0.75rem;
+}
+
+.child-pages {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule-strong);
+}
+
+.child-pages li {
+    border-bottom: 1px solid var(--rule);
+}
+
+.child-pages a {
+    display: block;
+    padding: 0.8rem 0;
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.child-pages a:hover {
+    text-decoration: underline;
+}
+
+.file-type {
+    display: inline-block;
+    padding: 0 0.45rem;
+    background: var(--ink-tint);
+    border-radius: 4px;
+    color: var(--ink-dark);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+/* ---------- 9. Распоред провера ---------- */
+
+.exam-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    align-items: start;
+    gap: 1.5rem 2rem;
+    margin-bottom: 2.5rem;
+}
+
+.exam-top .filters {
+    margin: 0;
+}
+
+.rules {
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--red);
+}
+
+.rules h2 {
+    margin-bottom: 0.4rem;
+    font-size: 1.1875rem;
+}
+
+.rules ul {
+    margin: 0 0 0.6rem;
+    padding-left: 1.1rem;
+}
+
+.rules ul:last-child {
+    margin-bottom: 0;
+}
+
+.week {
+    margin-bottom: 2.5rem;
+}
+
+.week-title {
+    margin-bottom: 0.75rem;
+    font-size: 1.375rem;
+}
+
+.exam-day {
+    display: block;
+    font-weight: 600;
+}
+
+/* Исте ширине колона у свим недељама, да се табеле поклапају */
+.table-exams {
+    table-layout: fixed;
+}
+
+.table-exams th:nth-child(1) { width: 15%; }
+.table-exams th:nth-child(2) { width: 11%; }
+.table-exams th:nth-child(3) { width: 25%; }
+.table-exams th:nth-child(4) { width: 21%; }
+.table-exams th:nth-child(5) { width: 8%; }
+.table-exams th:nth-child(6) { width: 20%; }
+
+.lead-parts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+}
+
+/* Писмени задатак црвеном оловком, контролни плавим мастилом */
+.exam-type {
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.exam-type::before {
+    content: '';
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.45em;
+    background: currentColor;
+    border-radius: 50%;
+    vertical-align: 0.05em;
+}
+
+.exam-pismeni {
+    color: var(--red);
+}
+
+.exam-kontrolni {
+    color: var(--ink);
+}
+
+/* ---------- 10. Мањи екрани ---------- */
+
+@media (max-width: 1000px) {
+    .nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0.4rem 1rem;
+        background: var(--surface);
+        border: 1px solid var(--rule-strong);
+        border-radius: var(--radius);
+        color: var(--text);
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .nav-toggle[aria-expanded='true'] {
+        border-color: var(--ink);
+        color: var(--ink);
+    }
+
+    .no-js .nav-toggle,
+    .header-search {
+        display: none;
+    }
+
+    .js .nav:not(.is-open) {
+        display: none;
+    }
+
+    .nav-list {
+        flex-direction: column;
+        padding-block: 0.5rem 1rem;
+    }
+
+    .nav-link,
+    .nav-item:first-child > .nav-link {
+        margin: 0;
+        padding: 0.65rem 0 0.65rem 0.85rem;
+        border-bottom: 0;
+        border-left: 3px solid transparent;
+    }
+
+    .nav-item.is-current > .nav-link {
+        border-left-color: var(--ink);
+    }
+
+    .has-children > .nav-link::after {
+        display: none;
+    }
+
+    .nav-sub {
+        position: static;
+        display: block;
+        min-width: 0;
+        padding: 0 0 0.35rem 1.25rem;
+        background: transparent;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .nav-sub-link {
+        padding: 0.4rem 0.85rem;
+    }
+
+    .hero-grid,
+    .home-columns,
+    .exam-top {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-media {
+        max-width: 36rem;
+    }
+
+    .page-layout.has-section-nav {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .section-nav {
+        position: static;
+    }
+
+    .footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .container {
+        width: calc(100% - 2rem);
+    }
+
+    body {
+        font-size: 1rem;
+    }
+
+    .masthead-top {
+        padding-block: 1rem 0.9rem;
+    }
+
+    .wordmark-note {
+        font-size: 0.875rem;
+    }
+
+    .admin-bar-user {
+        width: 100%;
+    }
+
+    .ledger-item {
+        grid-template-columns: 4.5rem minmax(0, 1fr);
+    }
+
+    .ledger-date {
+        padding-right: 0.65rem;
+    }
+
+    .ledger-day {
+        font-size: 1.0625rem;
+    }
+
+    .ledger-year {
+        font-size: 0.8125rem;
+    }
+
+    .ledger-body {
+        padding-left: 0.85rem;
+    }
+
+    .ledger-title {
+        font-size: 1.1875rem;
+    }
+
+    .hero-more-item {
+        grid-template-columns: 3.75rem minmax(0, 1fr);
+    }
+
+    .sheet {
+        padding-left: 3.5rem;
+        background-image:
+            linear-gradient(90deg, transparent 2.4rem, var(--margin-line) 2.4rem, var(--margin-line) calc(2.4rem + 2px), transparent calc(2.4rem + 2px)),
+            linear-gradient(transparent calc(2.25rem - 1px), var(--ruled-line) calc(2.25rem - 1px));
+    }
+
+    .filters {
+        padding: 1rem;
+    }
+
+    .filters .field {
+        flex: 1 1 100%;
+    }
+
+    .filters select {
+        width: 100%;
+    }
+
+    .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem 1rem;
+    }
+
+    .photo-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+    }
+
+    .footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Табела постаје списак: свака ћелија са својим насловом */
+    .table,
+    .table tbody,
+    .table tr,
+    .table td {
+        display: block;
+        width: 100%;
+    }
+
+    .table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .table tr {
+        padding-block: 0.6rem;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .table tbody tr:last-child {
+        border-bottom: 0;
+    }
+
+    .table td {
+        display: grid;
+        grid-template-columns: 6.5rem minmax(0, 1fr);
+        gap: 0.75rem;
+        padding: 0.2rem 0.9rem;
+        border: 0;
+    }
+
+    .table td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .exam-day {
+        display: inline;
+    }
+
+    .lightbox-figure {
+        padding: 4rem 0.75rem 5rem;
+    }
+
+    .lightbox-prev,
+    .lightbox-next {
+        top: auto;
+        bottom: 1rem;
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+    }
+}

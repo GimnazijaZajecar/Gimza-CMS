@@ -45,6 +45,13 @@ class Gallery extends Model
 
     public function getCoverUrlAttribute(): ?string
     {
-        return $this->images()->first()?->url;
+        $cover = $this->relationLoaded('images') ? $this->images->first() : $this->images()->first();
+
+        return $cover?->url;
+    }
+
+    public function getUrlAttribute(): string
+    {
+        return route('galerija.show', $this->slug);
     }
 }

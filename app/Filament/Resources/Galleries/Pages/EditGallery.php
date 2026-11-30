@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Galleries\Pages;
 
 use App\Filament\Resources\Galleries\GalleryResource;
+use App\Filament\Support\SiteLink;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -13,6 +14,7 @@ class EditGallery extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            SiteLink::action(fn (): string => $this->getRecord()->url),
             DeleteAction::make(),
         ];
     }

@@ -30,7 +30,7 @@ class PagesTable
                     ->label('Надстраница')
                     ->placeholder('— главна'),
                 TextColumn::make('slug')
-                    ->label('URL адреса')
+                    ->label('Адреса на сајту')
                     ->formatStateUsing(fn (string $state): string => "/{$state}"),
                 TextColumn::make('articles_count')
                     ->label('Чланака'),

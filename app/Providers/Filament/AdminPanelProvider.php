@@ -52,6 +52,10 @@ class AdminPanelProvider extends PanelProvider
                 'Налог',
             ])
             ->navigationItems([
+                NavigationItem::make('Погледај сајт')
+                    ->icon(Heroicon::OutlinedGlobeAlt)
+                    ->url(fn (): string => url('/'), shouldOpenInNewTab: true)
+                    ->sort(1),
                 NavigationItem::make('Подешавања налога')
                     ->group('Налог')
                     ->icon(Heroicon::OutlinedCog6Tooth)

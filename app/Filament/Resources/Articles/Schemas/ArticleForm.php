@@ -30,7 +30,13 @@ class ArticleForm
                     ->columnSpan(2)
                     ->schema([
                         Fields::title(),
-                        Fields::slug(),
+                        Fields::slug(fn (Get $get): ?string => match (true) {
+                            self::isType($get('type'), ArticleType::Dogadjaj) => 'dogadjaji',
+                            self::isType($get('type'), ArticleType::Projekat) => 'projekti',
+                            // Текст за страницу нема своју адресу, приказује се на страници.
+                            self::isType($get('type'), ArticleType::Tekst) => null,
+                            default => 'vesti',
+                        }),
                         RichEditor::make('description')
                             ->label('Текст')
                             ->required()

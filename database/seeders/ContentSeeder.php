@@ -344,10 +344,6 @@ class ContentSeeder extends Seeder
                     .'<p>Парламент организује традиционалне догађаје као што су маскенбал, журка добродошлице за ученике првог разреда и акција за 14. фебруар, као и пројекте о родној равноправности, људским правима и деци у медијима.</p>'
                     .'<p>Као члан Уније средњошколаца Србије, парламент сваке године спроводи пројекат „Средњошколци средњошколцима“, у којем учествује око сто ученика зајечарских средњих школа. Сарађује и са Зајечарском иницијативом, Клубом младих 019 и Центром за промоцију науке.</p>',
             ],
-            'tekst-kolektiv' => [
-                'title' => 'Колектив',
-                'text' => $this->staffListHtml(),
-            ],
             'tekst-plan-nastave' => [
                 'title' => 'План наставе и учења',
                 'text' => '<p>Гимназија Зајечар образује ученике на следећим смеровима:</p>'
@@ -369,10 +365,6 @@ class ContentSeeder extends Seeder
             'tekst-raspored-casova' => [
                 'title' => 'Распоред часова',
                 'text' => '<p>Распоред часова објављује се за свако одељење, од I-1 до IV-4.</p><p>Распоред је доступан и на порталу <a href="https://www.rasporednastave.gov.rs/">Распоред наставе</a>.</p>',
-            ],
-            'tekst-raspored-provera' => [
-                'title' => 'Распоред писмених и контролних вежби',
-                'text' => '<p>Професори заказују писмене и контролне вежбе у CMS-у. Распоред за текуће тромесечје објављује се као Excel табела у одељку Документа.</p><p>Једно одељење може имати највише једну проверу дневно и највише три провере недељно.</p>',
             ],
             'tekst-prijem-roditelja' => [
                 'title' => 'Време пријема родитеља',
@@ -427,18 +419,18 @@ class ContentSeeder extends Seeder
     protected function seedPages(): array
     {
         // slug => [наслов, надстраница, редослед, чланци, видљиво]
+        // Колектив и распоред провера нису странице: сајт их прави сам од налога
+        // и заказаних провера (/kolektiv и /raspored-provera).
         $definitions = [
             'o-skoli' => ['О школи', null, 1, ['tekst-gimnazija-zajecar']],
             'istorija-gimnazije' => ['Историја Гимназије', 'o-skoli', 1, ['tekst-istorija']],
             'ucenicki-parlament' => ['Ученички парламент', 'o-skoli', 2, ['tekst-ucenicki-parlament']],
-            'kolektiv' => ['Колектив', 'o-skoli', 3, ['tekst-kolektiv']],
-            'plan-nastave-i-ucenja' => ['План наставе и учења', 'o-skoli', 4, ['tekst-plan-nastave']],
+            'plan-nastave-i-ucenja' => ['План наставе и учења', 'o-skoli', 3, ['tekst-plan-nastave']],
             'upis' => ['Упис', null, 2, ['tekst-upis']],
             'za-ucenike' => ['За ученике', null, 3, []],
             'raspored-casova' => ['Распоред часова', 'za-ucenike', 1, ['tekst-raspored-casova']],
-            'raspored-pismenih-i-kontrolnih-vezbi' => ['Распоред писмених и контролних вежби', 'za-ucenike', 2, ['tekst-raspored-provera']],
-            'vreme-prijema-roditelja' => ['Време пријема родитеља', 'za-ucenike', 3, ['tekst-prijem-roditelja', 'prijem-roditelja']],
-            'satnica-zvona' => ['Сатница звона', 'za-ucenike', 4, ['tekst-satnica-zvona'], false],
+            'vreme-prijema-roditelja' => ['Време пријема родитеља', 'za-ucenike', 2, ['tekst-prijem-roditelja', 'prijem-roditelja']],
+            'satnica-zvona' => ['Сатница звона', 'za-ucenike', 3, ['tekst-satnica-zvona'], false],
             'projekti' => ['Пројекти', null, 4, ['from-game-to-stem', 'makers-lab', 'skola-buducnosti', 'selma-hacking-hate']],
             'kontakt' => ['Контакт', null, 5, ['tekst-kontakt']],
         ];
@@ -478,13 +470,16 @@ class ContentSeeder extends Seeder
             ['О школи', null, 'o-skoli', [
                 ['Историја Гимназије', null, 'istorija-gimnazije'],
                 ['Ученички парламент', null, 'ucenicki-parlament'],
-                ['Колектив', null, 'kolektiv'],
+                ['Колектив', '/kolektiv', null],
                 ['План наставе и учења', null, 'plan-nastave-i-ucenja'],
             ]],
-            ['Новости', '/vesti', null],
+            ['Новости', '/vesti', null, [
+                ['Успеси', '/vesti?vrsta=uspeh', null],
+                ['Догађаји', '/dogadjaji', null],
+            ]],
             ['За ученике', null, 'za-ucenike', [
                 ['Распоред часова', null, 'raspored-casova'],
-                ['Распоред писмених и контролних вежби', null, 'raspored-pismenih-i-kontrolnih-vezbi'],
+                ['Распоред писмених и контролних задатака', '/raspored-provera', null],
                 ['Време пријема родитеља', null, 'vreme-prijema-roditelja'],
                 ['Календар рада', 'http://www.gimza.edu.rs/wp-content/uploads/2024/12/Kalendar-izmenjeni-2024-2025.pdf', null, [], true],
                 ['Уџбеници 2023–2027.', 'http://www.gimza.edu.rs/wp-content/uploads/2024/07/Одлука-о-избору-уџбеника-2023-измењена-2.pdf', null, [], true],
@@ -518,6 +513,20 @@ class ContentSeeder extends Seeder
 
         foreach ($footer as $order => $item) {
             $this->menuItem(MenuLocation::Podnozje, $item, $pages, $order);
+        }
+
+        // Брзи линкови на почетној страни сајта.
+        $quick = [
+            ['Распоред провера', '/raspored-provera', null],
+            ['Распоред часова', null, 'raspored-casova'],
+            ['Упис у први разред', null, 'upis'],
+            ['Време пријема родитеља', null, 'vreme-prijema-roditelja'],
+            ['Документа', '/dokumenta', null],
+            ['Мој есДневник', 'https://moj.esdnevnik.rs/login', null, [], true],
+        ];
+
+        foreach ($quick as $order => $item) {
+            $this->menuItem(MenuLocation::Brzi, $item, $pages, $order);
         }
     }
 
@@ -571,32 +580,5 @@ class ContentSeeder extends Seeder
             'is_external' => $item[4] ?? false,
             'is_active' => true,
         ]);
-    }
-
-    /**
-     * Списак колектива по групама, као на страници „Колектив“ старог сајта.
-     */
-    protected function staffListHtml(): string
-    {
-        $html = '';
-
-        foreach (SchoolSeeder::STAFF as $group => $data) {
-            $html .= '<h3>'.e($group).'</h3><ul>';
-
-            foreach ($data['people'] as $name => $items) {
-                $note = ($items !== [] && $items !== [$group]) ? ' – '.implode(', ', $items) : '';
-                $html .= '<li>'.e($name.$note).'</li>';
-            }
-
-            $html .= '</ul>';
-        }
-
-        $html .= '<h3>Административно и техничко особље</h3><ul>';
-
-        foreach (SchoolSeeder::SUPPORT_STAFF as $name => $role) {
-            $html .= '<li>'.e("{$name} – {$role}").'</li>';
-        }
-
-        return $html.'</ul>';
     }
 }

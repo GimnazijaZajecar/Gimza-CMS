@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class Article extends Model
 {
@@ -90,6 +91,63 @@ class Article extends Model
     public function scopePublished(Builder $query): void
     {
         $query->where('status', ArticleStatus::Objavljeno);
+    }
+
+    /**
+     * Вести и успеси (списак на страници „Новости“).
+     */
+    public function scopeNews(Builder $query): void
+    {
+        $query->whereIn('type', [ArticleType::Vest, ArticleType::Uspeh]);
+    }
+
+    public function scopeLatestFirst(Builder $query): void
+    {
+        $query->orderByDesc('published_at')->orderByDesc('id');
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === ArticleStatus::Objavljeno;
+    }
+
+    /**
+     * Назив руте на којој се чланак приказује (зависи од врсте чланка).
+     * Текст за страницу нема своју адресу, приказује се само на страници.
+     */
+    public function routeName(): ?string
+    {
+        return match ($this->type) {
+            ArticleType::Dogadjaj => 'dogadjaji.show',
+            ArticleType::Projekat => 'projekti.show',
+            ArticleType::Tekst => null,
+            default => 'vesti.show',
+        };
+    }
+
+    /**
+     * Адреса чланка на сајту. Текст за страницу води на прву страницу на којој је изабран.
+     */
+    public function getUrlAttribute(): ?string
+    {
+        if ($routeName = $this->routeName()) {
+            return route($routeName, $this->slug);
+        }
+
+        $page = $this->pages()->orderByDesc('pages.is_active')->orderBy('pages.id')->first();
+
+        return $page ? url($page->path) : null;
+    }
+
+    /**
+     * Кратак опис за спискове: почетак текста без HTML ознака.
+     */
+    public function getExcerptAttribute(): string
+    {
+        $html = preg_replace('/<\/(p|li|h2|h3|blockquote)>|<br\s*\/?>/i', ' ', (string) $this->description);
+        $text = preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+
+        return Str::limit(trim($text), 180, '…', preserveWords: true);
     }
 
     public function getImageUrlAttribute(): ?string
