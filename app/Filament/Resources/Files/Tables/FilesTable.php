@@ -30,11 +30,11 @@ class FilesTable
                     ->searchable()
                     ->sortable()
                     ->limit(45),
-                TextColumn::make('slug')
-                    ->label('Адреса на сајту')
-                    ->searchable()
-                    ->copyable()
-                    ->copyMessage('Адреса је копирана'),
+                TextColumn::make('article.title')
+                    ->label('Чланак')
+                    ->placeholder('— без чланка')
+                    ->limit(40)
+                    ->searchable(),
                 TextColumn::make('extension')
                     ->label('Врста')
                     ->badge()

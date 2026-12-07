@@ -57,8 +57,8 @@ class ListExams extends ListRecords
                         ->placeholder('Сва одељења')
                         ->options(fn (): array => SchoolClass::options()),
                     Toggle::make('publish')
-                        ->label('Окачи табелу на сајт (у Документа)')
-                        ->helperText('Документ „Распоред писмених провера“ се замењује новом табелом, а линк на сајту остаје исти.')
+                        ->label('Објави табелу на сајту')
+                        ->helperText('Табела за преузимање на страници „Распоред провера“ се замењује новом, а линк остаје исти.')
                         ->visible(fn (): bool => (bool) auth()->user()?->isAdmin()),
                 ])
                 ->action(function (array $data): ?BinaryFileResponse {
@@ -81,10 +81,10 @@ class ListExams extends ListRecords
                     ExamScheduleExport::toXlsx($exams, $path);
 
                     if (($data['publish'] ?? false) && auth()->user()?->isAdmin()) {
-                        ExamScheduleExport::publish($path, 'Распоред писмених провера');
+                        ExamScheduleExport::publish($path);
 
                         Notification::make()
-                            ->title('Табела је окачена у Документа.')
+                            ->title('Табела је објављена на страници „Распоред провера“.')
                             ->success()
                             ->send();
                     }

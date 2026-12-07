@@ -27,15 +27,15 @@ class GalleriesTable
                     ->orderBy('order')
                     ->limit(1)]))
             ->defaultSort('created_at', 'desc')
-            ->emptyStateHeading('Још нема подгалерија')
-            ->emptyStateDescription('Направите прву подгалерију, нпр. „Дан школе 2026“, и додајте слике.')
+            ->emptyStateHeading('Још нема галерија')
+            ->emptyStateDescription('Направите прву галерију, нпр. „Дан школе 2026“, и додајте фотографије.')
             ->columns([
                 ImageColumn::make('cover_path')
                     ->label('Насловна')
                     ->disk('public')
                     ->imageHeight(48),
                 TextColumn::make('title')
-                    ->label('Подгалерија')
+                    ->label('Галерија')
                     ->searchable()
                     ->sortable()
                     ->description(fn ($record): ?string => $record->description ? str($record->description)->limit(45)->toString() : null),

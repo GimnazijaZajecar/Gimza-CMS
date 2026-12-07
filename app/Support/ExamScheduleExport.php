@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\Exam;
-use App\Models\File;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -13,11 +12,16 @@ use OpenSpout\Writer\XLSX\Options;
 use OpenSpout\Writer\XLSX\Writer;
 
 /**
- * Прави Excel табелу распореда провера и, по жељи, качи је у Документа.
+ * Прави Excel табелу распореда провера и, по жељи, објављује је на сајту
+ * (страница „Распоред провера“, дугме за преузимање).
  */
 class ExamScheduleExport
 {
-    public const PUBLISHED_SLUG = 'raspored-provera';
+    /**
+     * Табела није документ уз чланак: чува се увек на истом месту,
+     * а сваки нови извоз замењује претходни.
+     */
+    public const PUBLISHED_PATH = 'raspored/raspored-provera.xlsx';
 
     /**
      * @param  Collection<int, Exam>  $exams
@@ -80,23 +84,29 @@ class ExamScheduleExport
     }
 
     /**
-     * Качи табелу у Документа (увек исти запис, па линк на сајту остаје исти).
+     * Објављује табелу на сајту.
      */
-    public static function publish(string $xlsxPath, string $title): File
+    public static function publish(string $xlsxPath): void
     {
-        $storedPath = 'dokumenta/'.self::PUBLISHED_SLUG.'-'.now()->format('Y-m-d-His').'.xlsx';
+        Storage::disk('public')->put(self::PUBLISHED_PATH, file_get_contents($xlsxPath), 'public');
+    }
 
-        Storage::disk('public')->put($storedPath, file_get_contents($xlsxPath), 'public');
+    /**
+     * Објављена табела (линк и време објаве), или null ако још није објављена.
+     *
+     * @return array{url: string, updated_at: Carbon}|null
+     */
+    public static function published(): ?array
+    {
+        $disk = Storage::disk('public');
 
-        $file = File::query()->firstOrNew(['slug' => self::PUBLISHED_SLUG]);
+        if (! $disk->exists(self::PUBLISHED_PATH)) {
+            return null;
+        }
 
-        $file->fill([
-            'title' => $title,
-            'path' => $storedPath,
-            'file_name' => self::PUBLISHED_SLUG.'.xlsx',
-            'is_active' => true,
-        ])->save();
-
-        return $file;
+        return [
+            'url' => $disk->url(self::PUBLISHED_PATH),
+            'updated_at' => Carbon::createFromTimestamp($disk->lastModified(self::PUBLISHED_PATH))->timezone(config('app.timezone')),
+        ];
     }
 }

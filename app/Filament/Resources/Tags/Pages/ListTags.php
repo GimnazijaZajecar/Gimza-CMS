@@ -9,5 +9,5 @@ class ListTags extends ListRecords
 {
     protected static string $resource = TagResource::class;
 
-    protected ?string $subheading = 'Нове ознаке се додају у формулару чланка, из падајуће листе „Ознаке“.';
+    protected ?string $subheading = 'Нови тагови се додају у формулару чланка, из падајуће листе „Тагови“.';
 }

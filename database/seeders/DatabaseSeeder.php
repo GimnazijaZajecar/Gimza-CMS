@@ -11,7 +11,8 @@ use Illuminate\Support\Str;
  * Почетни подаци преузети са сајта www.gimza.edu.rs:
  *  - SchoolSeeder: одељења, предмети и запослени (налози),
  *  - ContentSeeder: категорије, новости, пројекти, странице и мени,
- *  - GallerySeeder: подгалерије са линковима ка албумима.
+ *  - GallerySeeder: галерије са линковима ка албумима,
+ *  - StaffSeeder: колектив за страницу „Колектив“.
  *
  * Покретање: php artisan migrate:fresh --seed
  */
@@ -43,6 +44,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             SchoolSeeder::class,
+            StaffSeeder::class,
             ContentSeeder::class,
             GallerySeeder::class,
         ]);

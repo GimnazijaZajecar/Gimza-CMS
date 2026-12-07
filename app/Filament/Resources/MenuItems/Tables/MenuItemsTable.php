@@ -41,6 +41,7 @@ class MenuItemsTable
                     ->weight(fn (MenuItem $record): FontWeight => $record->parent_id ? FontWeight::Normal : FontWeight::Bold),
                 TextColumn::make('href')
                     ->label('Води на')
+                    ->placeholder('Само отвара подмени')
                     ->description(fn (MenuItem $record): ?string => $record->page ? 'Страница: '.$record->page->title : null),
                 TextColumn::make('parent.label')
                     ->label('Надкатегорија')

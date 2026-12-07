@@ -14,6 +14,8 @@ class MenuItem extends Model
     protected $fillable = [
         'menu',
         'label',
+        'icon',
+        'note',
         'page_id',
         'url',
         'parent_id',
@@ -38,6 +40,13 @@ class MenuItem extends Model
             if ($item->page_id) {
                 $item->url = null;
                 $item->is_external = false;
+            }
+        });
+
+        // Када се ставка премести у други мени (нпр. „Документа“ у подножје), подставке иду са њом.
+        static::saved(function (MenuItem $item): void {
+            if ($item->wasChanged('menu')) {
+                $item->children()->update(['menu' => $item->menu]);
             }
         });
     }
@@ -84,17 +93,34 @@ class MenuItem extends Model
             ->with(['page', 'children' => fn ($query) => $query->where('is_active', true)->with('page')])
             ->orderBy('order')
             ->get()
-            ->filter(fn (MenuItem $item): bool => $item->isVisible())
             ->each(fn (MenuItem $item) => $item->setRelation('children', $item->children->filter->isVisible()->values()))
+            ->filter(fn (MenuItem $item): bool => $item->isVisible())
             ->values();
     }
 
     /**
      * Ставка која води на искључену страницу не приказује се на сајту.
+     * Ставка без линка само отвара подмени, па се види док има видљивих подставки.
      */
     public function isVisible(): bool
     {
-        return $this->page_id ? (bool) $this->page?->is_active : filled($this->url);
+        if ($this->page_id) {
+            return (bool) $this->page?->is_active;
+        }
+
+        if (filled($this->url)) {
+            return true;
+        }
+
+        return $this->relationLoaded('children') && $this->children->isNotEmpty();
+    }
+
+    /**
+     * Ставка нема свој линк, само отвара подмени.
+     */
+    public function isSubmenuOnly(): bool
+    {
+        return blank($this->page_id) && blank($this->url);
     }
 
     public function opensInNewTab(): bool

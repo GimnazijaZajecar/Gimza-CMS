@@ -3,7 +3,7 @@
     Странице додају своје линкове са @push('admin-links') (нпр. „Уреди овај чланак“).
 --}}
 <div class="admin-bar">
-    <div class="container admin-bar-inner">
+    <div class="wrap">
         <span class="admin-bar-user">Пријављени сте као {{ auth()->user()->full_name }}</span>
 
         @stack('admin-links')

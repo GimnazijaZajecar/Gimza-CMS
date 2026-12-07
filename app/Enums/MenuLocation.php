@@ -10,6 +10,7 @@ use Filament\Support\Contracts\HasLabel;
 enum MenuLocation: string implements HasLabel
 {
     case Glavni = 'glavni';
+    case Traka = 'traka';
     case Podnozje = 'podnozje';
     case Brzi = 'brzi';
 
@@ -17,6 +18,7 @@ enum MenuLocation: string implements HasLabel
     {
         return match ($this) {
             self::Glavni => 'Главни мени (заглавље)',
+            self::Traka => 'Горња трака (изнад заглавља)',
             self::Podnozje => 'Мени у подножју',
             self::Brzi => 'Брзи линкови на почетној',
         };

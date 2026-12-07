@@ -24,7 +24,7 @@ class GalleryForm
         return $schema
             ->columns(3)
             ->components([
-                Section::make('Подгалерија')
+                Section::make('Галерија')
                     ->columnSpan(2)
                     ->schema([
                         Fields::title(),
@@ -84,7 +84,7 @@ class GalleryForm
     }
 
     /**
-     * Усклађује слике подгалерије са стањем у формулару (додате, обрисане, редослед).
+     * Усклађује слике галерије са стањем у формулару (додате, обрисане, редослед).
      *
      * @param  array<string>  $paths
      */

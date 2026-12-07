@@ -17,7 +17,7 @@ class TagForm
                     ->schema([
                         Fields::validateOnBlur(
                             TextInput::make('name')
-                                ->label('Назив ознаке')
+                                ->label('Назив тага')
                                 ->required()
                                 ->maxLength(50)
                                 ->unique(ignoreRecord: true)

@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Exams\Tables;
 use App\Enums\ExamType;
 use App\Models\Exam;
 use App\Models\SchoolClass;
+use App\Support\SchoolCalendar;
+use Carbon\CarbonInterface;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -30,6 +32,12 @@ class ExamsTable
                     ->label('Датум')
                     ->sortable()
                     ->formatStateUsing(fn (Exam $record): string => $record->date->locale('sr_Cyrl')->isoFormat('dd, DD.MM.YYYY.')),
+                // Провере се гледају по радним недељама (школски календар, config/gimza.php).
+                TextColumn::make('working_week')
+                    ->label('Радна недеља')
+                    ->state(fn (Exam $record): ?string => ($number = SchoolCalendar::weekNumber($record->date)) ? "{$number}. недеља" : null)
+                    ->description(fn (Exam $record): string => SchoolCalendar::weekRange($record->date->copy()->startOfWeek(CarbonInterface::MONDAY)))
+                    ->placeholder('—'),
                 TextColumn::make('schoolClass.name')
                     ->label('Одељење')
                     ->weight(FontWeight::Bold),

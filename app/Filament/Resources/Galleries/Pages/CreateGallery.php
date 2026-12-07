@@ -9,5 +9,5 @@ class CreateGallery extends CreateRecord
 {
     protected static string $resource = GalleryResource::class;
 
-    protected static ?string $title = 'Нова подгалерија';
+    protected static ?string $title = 'Нова галерија';
 }

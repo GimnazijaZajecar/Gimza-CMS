@@ -11,6 +11,7 @@ use App\Filament\Resources\Galleries\GalleryResource;
 use App\Filament\Resources\MenuItems\MenuItemResource;
 use App\Filament\Resources\Pages\PageResource;
 use App\Filament\Resources\SchoolClasses\SchoolClassResource;
+use App\Filament\Resources\StaffMembers\StaffMemberResource;
 use App\Filament\Resources\Subjects\SubjectResource;
 use App\Filament\Resources\Tags\TagResource;
 use App\Filament\Resources\Users\UserResource;
@@ -37,6 +38,7 @@ class PanelAccessTest extends TestCase
         MenuItemResource::class,
         SchoolClassResource::class,
         SubjectResource::class,
+        StaffMemberResource::class,
         UserResource::class,
     ];
 

@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Number;
 
 /**
- * Документ за преузимање. Врста фајла се чита из екстензије,
- * а ко је отпремио и изменио фајл уписује се аутоматски.
+ * Документ за преузимање. Припада чланку и приказује се на дну тог чланка.
+ * Врста фајла се чита из екстензије, а ко је отпремио и изменио фајл уписује се аутоматски.
  */
 class File extends Model
 {
@@ -21,6 +21,8 @@ class File extends Model
     use TracksEditors;
 
     protected $fillable = [
+        'article_id',
+        'order',
         'title',
         'slug',
         'path',
@@ -53,6 +55,11 @@ class File extends Model
                 $file->file_name = basename($file->path);
             }
         });
+    }
+
+    public function article(): BelongsTo
+    {
+        return $this->belongsTo(Article::class);
     }
 
     public function getCreatorColumn(): string

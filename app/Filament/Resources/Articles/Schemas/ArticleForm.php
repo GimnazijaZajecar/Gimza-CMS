@@ -4,11 +4,13 @@ namespace App\Filament\Resources\Articles\Schemas;
 
 use App\Enums\ArticleStatus;
 use App\Enums\ArticleType;
+use App\Filament\Resources\Files\Schemas\FileForm;
 use App\Filament\Support\Fields;
 use App\Models\Article;
 use App\Models\Category;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -103,20 +105,20 @@ class ArticleForm
                             ->afterStateUpdated(fn (Set $set, Get $get, $state) => $set('category_id', $state ?: $get('category_main'))),
 
                         Select::make('tags')
-                            ->label('Ознаке')
+                            ->label('Тагови')
                             ->relationship('tags', 'name')
                             ->multiple()
                             ->searchable()
                             ->preload()
-                            ->helperText('Нову ознаку додајте дугметом + поред листе.')
+                            ->helperText('Нови таг додајте дугметом + поред листе.')
                             ->createOptionForm([
                                 TextInput::make('name')
-                                    ->label('Назив ознаке')
+                                    ->label('Назив тага')
                                     ->required()
                                     ->maxLength(50)
                                     ->unique('tags', 'name'),
                             ])
-                            ->createOptionModalHeading('Нова ознака'),
+                            ->createOptionModalHeading('Нови таг'),
 
                         TextEntry::make('published_info')
                             ->label('Датум објаве')
@@ -135,7 +137,7 @@ class ArticleForm
                             ->required(),
                         TextInput::make('event_location')
                             ->label('Место одржавања')
-                            ->required()
+                            ->placeholder('нпр. Свечана сала')
                             ->maxLength(255),
                     ]),
 
@@ -148,6 +150,34 @@ class ArticleForm
                             ->url()
                             ->maxLength(255)
                             ->placeholder('https://'),
+                    ]),
+
+                // Документа су увек последњи део чланка: на сајту се виде на дну чланка.
+                Section::make('Документа')
+                    ->description('Фајлови за преузимање (правилник, план, распоред...). На сајту се приказују на дну чланка.')
+                    ->columnSpan(2)
+                    ->schema([
+                        Repeater::make('files')
+                            ->hiddenLabel()
+                            ->relationship()
+                            ->orderColumn('order')
+                            ->defaultItems(0)
+                            ->addActionLabel('Додај документ')
+                            ->itemLabel(fn (array $state): ?string => $state['title'] ?? null)
+                            ->collapsible()
+                            ->columns(2)
+                            ->schema([
+                                TextInput::make('title')
+                                    ->label('Назив документа')
+                                    ->required()
+                                    ->maxLength(255),
+                                Toggle::make('is_active')
+                                    ->label('Видљиво на сајту')
+                                    ->default(true)
+                                    ->inline(false),
+                                FileForm::upload()
+                                    ->columnSpanFull(),
+                            ]),
                     ]),
             ]);
     }

@@ -10,9 +10,11 @@ use Illuminate\Support\Carbon;
 
 /**
  * Правила распореда провера знања за једно одељење:
+ *  - само у радним недељама: радним данима полугодишта, ван распуста и
+ *    ненаставних дана (школски календар, App\Support\SchoolCalendar),
  *  - највише MAX_PER_DAY провера дневно (контролни или писмени),
- *  - највише MAX_PER_WEEK провера у недељи (понедељак–недеља),
- *  - само радним данима и не у прошлости.
+ *  - највише MAX_PER_WEEK провера у радној недељи (понедељак–петак),
+ *  - не у прошлости (то проверава формулар).
  *
  * Правила се проверавају и у формулару (календар не нуди заузете дане)
  * и на серверу пре чувања.
@@ -36,6 +38,10 @@ class ExamSchedule
 
         $class = SchoolClass::find($schoolClassId);
         $className = $class?->name ?? '';
+
+        if ($reason = SchoolCalendar::dayOffReason($date, $class?->grade)) {
+            return "{$date->format('d.m.Y.')} нема наставе ({$reason}). Изаберите дан у радној недељи.";
+        }
 
         $sameDay = static::query($schoolClassId, $ignoreExamId)
             ->whereDate('date', $date)
@@ -63,7 +69,8 @@ class ExamSchedule
 
     /**
      * Дани које календар у формулару не треба да нуди за изабрано одељење:
-     * викенди, дани који већ имају проверу и дани у пуним недељама.
+     * викенди, распусти и ненаставни дани, дани који већ имају проверу и
+     * дани у пуним недељама.
      *
      * @return array<string> датуми у формату Y-m-d
      */
@@ -72,6 +79,7 @@ class ExamSchedule
         $taken = [];
         $perDay = collect();
         $perWeek = collect();
+        $grade = $schoolClassId ? SchoolClass::find($schoolClassId)?->grade : null;
 
         if ($schoolClassId) {
             $exams = static::query($schoolClassId, $ignoreExamId)
@@ -88,7 +96,7 @@ class ExamSchedule
         foreach (CarbonPeriod::create($from, $to) as $day) {
             $key = $day->format('Y-m-d');
 
-            if ($day->isWeekend()
+            if (! SchoolCalendar::isTeachingDay($day, $grade)
                 || (($perDay[$key] ?? 0) >= self::MAX_PER_DAY)
                 || (($perWeek[$day->format('o-W')] ?? 0) >= self::MAX_PER_WEEK)) {
                 $taken[] = $key;

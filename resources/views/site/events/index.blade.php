@@ -10,32 +10,48 @@
         @endpush
     @endadmin
 
-    <div class="container page">
-        <header class="page-head">
+    <header class="page-hero">
+        <div class="wrap">
+            <nav class="breadcrumbs" aria-label="Путања">
+                <ol>
+                    <li><a href="{{ route('home') }}">Насловна</a></li>
+                    <li aria-current="page">Догађаји</li>
+                </ol>
+            </nav>
             <h1>Догађаји</h1>
-            <p class="lead">Школске приредбе, такмичења, предавања и посете: када и где се одржавају.</p>
-        </header>
+            <p class="page-lead">Школске приредбе, такмичења, предавања и посете: када и где се одржавају.</p>
+        </div>
+    </header>
 
-        <section class="events-block" aria-labelledby="najavljeni">
-            <h2 id="najavljeni">Најављени догађаји</h2>
+    <div class="page-body">
+        <div class="wrap">
+            <section aria-labelledby="najavljeni">
+                <h2 class="block-title" id="najavljeni">Најављени догађаји</h2>
 
-            @forelse ($upcoming as $event)
-                @include('site.partials.event', ['event' => $event])
-            @empty
-                <p class="empty">Тренутно нема најављених догађаја.</p>
-            @endforelse
-        </section>
-
-        @if ($past->total() > 0)
-            <section class="events-block" aria-labelledby="protekli">
-                <h2 id="protekli">Протекли догађаји</h2>
-
-                @foreach ($past as $event)
-                    @include('site.partials.event', ['event' => $event])
-                @endforeach
-
-                {{ $past->links('site.partials.pagination') }}
+                @if ($upcoming->isNotEmpty())
+                    <ul class="events-grid events-on-bg">
+                        @foreach ($upcoming as $event)
+                            <li>@include('site.partials.event', ['event' => $event, 'fullDate' => false])</li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="empty">Тренутно нема најављених догађаја.</p>
+                @endif
             </section>
-        @endif
+
+            @if ($past->total() > 0)
+                <section aria-labelledby="protekli">
+                    <h2 class="block-title" id="protekli">Протекли догађаји</h2>
+
+                    <ul class="event-list">
+                        @foreach ($past as $event)
+                            <li>@include('site.partials.event', ['event' => $event, 'fullDate' => true])</li>
+                        @endforeach
+                    </ul>
+
+                    {{ $past->links('site.partials.pagination') }}
+                </section>
+            @endif
+        </div>
     </div>
 @endsection

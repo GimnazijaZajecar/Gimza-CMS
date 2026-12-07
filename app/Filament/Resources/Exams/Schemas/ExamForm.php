@@ -86,7 +86,7 @@ class ExamForm
                                 today()->addYear(),
                                 $record?->getKey(),
                             ))
-                            ->helperText('Сиви дани нису доступни: викенди, дани када одељење већ има проверу и недеље у којима одељење већ има три провере.')
+                            ->helperText('Сиви дани нису доступни: викенди, распусти и ненаставни дани, дани када одељење већ има проверу и недеље у којима одељење већ има три провере.')
                             ->live()
                             ->rule(fn (Get $get, ?Exam $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
                                 if (blank($value) || blank($get('school_class_id'))) {

@@ -17,7 +17,7 @@ use Filament\Tables\Table;
 use UnitEnum;
 
 /**
- * Сајт има једну галерију; сваки запис овде је њена подгалерија (албум).
+ * Галерије школе (нпр. „Дан школе 2026“): свака има своје фотографије или линк ка спољном албуму.
  */
 class GalleryResource extends Resource
 {
@@ -33,9 +33,9 @@ class GalleryResource extends Resource
 
     protected static ?string $navigationLabel = 'Галерија';
 
-    protected static ?string $modelLabel = 'подгалерија';
+    protected static ?string $modelLabel = 'галерија';
 
-    protected static ?string $pluralModelLabel = 'Галерија';
+    protected static ?string $pluralModelLabel = 'галерије';
 
     protected static ?string $recordTitleAttribute = 'title';
 

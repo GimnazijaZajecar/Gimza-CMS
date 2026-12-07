@@ -5,6 +5,7 @@ namespace App\Filament\Resources\MenuItems\Schemas;
 use App\Enums\MenuLocation;
 use App\Models\MenuItem;
 use App\Models\Page;
+use App\Support\SiteIcons;
 use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -42,22 +43,32 @@ class MenuItemForm
                             ->options([
                                 'stranica' => 'Страницу са сајта',
                                 'link' => 'Произвољан линк',
+                                'podmeni' => 'Само отвара подмени',
                             ])
+                            ->helperText(fn (Get $get): ?string => $get('link_type') === 'podmeni'
+                                ? 'Ставка нема свој линк: клик отвара падајући мени са подставкама. Без подставки се не приказује.'
+                                : null)
                             ->default('stranica')
                             ->inline()
                             ->live()
                             ->dehydrated(false)
                             ->afterStateUpdated(function (Set $set, ?string $state): void {
-                                if ($state === 'stranica') {
+                                if ($state !== 'link') {
                                     $set('url', null);
                                     $set('is_external', false);
-                                } else {
+                                }
+
+                                if ($state !== 'stranica') {
                                     $set('page_id', null);
                                 }
                             })
                             ->afterStateHydrated(function (ToggleButtons $component, ?MenuItem $record): void {
                                 if ($record) {
-                                    $component->state($record->page_id ? 'stranica' : 'link');
+                                    $component->state(match (true) {
+                                        filled($record->page_id) => 'stranica',
+                                        filled($record->url) => 'link',
+                                        default => 'podmeni',
+                                    });
                                 }
                             }),
                         Select::make('page_id')
@@ -84,6 +95,17 @@ class MenuItemForm
                             ->label('Отвори у новом прозору')
                             ->visible(fn (Get $get): bool => $get('link_type') === 'link')
                             ->dehydratedWhenHidden(),
+                        Select::make('icon')
+                            ->label('Иконица')
+                            ->options(SiteIcons::CHOICES)
+                            ->placeholder('Без иконице')
+                            ->visible(fn (Get $get): bool => self::menuValue($get('menu')) === MenuLocation::Brzi->value),
+                        TextInput::make('note')
+                            ->label('Кратак опис')
+                            ->placeholder('нпр. I-1 до IV-4')
+                            ->helperText('Мањим словима испод назива брзог линка.')
+                            ->maxLength(60)
+                            ->visible(fn (Get $get): bool => self::menuValue($get('menu')) === MenuLocation::Brzi->value),
                     ]),
 
                 Section::make('Положај')
@@ -103,6 +125,12 @@ class MenuItemForm
                             ->disabled(fn (?MenuItem $record): bool => (bool) $record?->children()->exists())
                             ->rule(fn (Get $get, ?MenuItem $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
                                 if (blank($value)) {
+                                    return;
+                                }
+
+                                if ($get('link_type') === 'podmeni') {
+                                    $fail('Подставка мора да води на страницу или линк.');
+
                                     return;
                                 }
 

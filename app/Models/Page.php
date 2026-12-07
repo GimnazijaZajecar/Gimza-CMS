@@ -22,7 +22,6 @@ class Page extends Model
     public const RESERVED_SLUGS = [
         'admin',
         'dogadjaji',
-        'dokumenta',
         'galerija',
         'kolektiv',
         'livewire',

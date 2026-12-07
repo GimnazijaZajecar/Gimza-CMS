@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Део 6: Галерија (подгалерије и слике са увећањем).
+ * Део 6: Галерија (галерије и фотографије са увећањем).
  */
 class GalleryController extends SiteController
 {

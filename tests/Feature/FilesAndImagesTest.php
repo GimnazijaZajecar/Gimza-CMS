@@ -82,7 +82,7 @@ class FilesAndImagesTest extends TestCase
         Storage::disk('public')->assertMissing('dokumenta/pravilnik.pdf');
     }
 
-    public function test_exam_schedule_is_exported_to_excel_and_published_as_a_document(): void
+    public function test_exam_schedule_is_exported_to_excel_and_published_on_the_site(): void
     {
         $class = SchoolClass::create(['grade' => 1, 'section' => 2]);
         Exam::create([
@@ -103,12 +103,17 @@ class FilesAndImagesTest extends TestCase
         $this->assertStringContainsString('Писмени задатак', $sheet);
         $this->assertStringContainsString('I-2', $sheet);
 
-        $file = ExamScheduleExport::publish($path, 'Распоред писмених провера');
-        $again = ExamScheduleExport::publish($path, 'Распоред писмених провера');
+        $this->assertNull(ExamScheduleExport::published());
 
-        $this->assertTrue($file->is($again));
-        $this->assertSame(1, File::count());
-        Storage::disk('public')->assertExists($again->fresh()->path);
+        // Табела није документ уз чланак: нови извоз замењује претходни на истом месту.
+        ExamScheduleExport::publish($path);
+        ExamScheduleExport::publish($path);
+
+        $this->assertSame(0, File::count());
+        Storage::disk('public')->assertExists(ExamScheduleExport::PUBLISHED_PATH);
+        $this->assertSame(Storage::disk('public')->url(ExamScheduleExport::PUBLISHED_PATH), ExamScheduleExport::published()['url']);
+
+        $this->get('/raspored-provera')->assertSee('Преузми распоред у Excel табели');
         @unlink($path);
     }
 
@@ -131,6 +136,6 @@ class FilesAndImagesTest extends TestCase
             ->assertHasNoFormErrors()
             ->assertFileDownloaded('raspored-provera-'.now()->format('Y-m-d').'.xlsx');
 
-        $this->assertTrue(File::query()->where('slug', ExamScheduleExport::PUBLISHED_SLUG)->exists());
+        Storage::disk('public')->assertExists(ExamScheduleExport::PUBLISHED_PATH);
     }
 }

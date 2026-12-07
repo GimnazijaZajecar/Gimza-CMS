@@ -7,10 +7,12 @@ use App\Enums\ArticleType;
 use App\Models\Concerns\DeletesStoredFiles;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\TracksEditors;
+use App\Support\Srpski;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -68,12 +70,39 @@ class Article extends Model
             if ($article->type !== ArticleType::Projekat) {
                 $article->external_url = null;
             }
+
+            // Текст за претрагу на латиници и ћирилици (види Srpski::searchKey).
+            $article->search_text = Srpski::searchKey("{$article->title} {$article->description} {$article->event_location}");
         });
+
+        // Документ не постоји без чланка: брише се заједно са њим (и фајл са диска).
+        static::deleting(function (Article $article): void {
+            $article->files()->get()->each->delete();
+        });
+    }
+
+    /**
+     * Претрага по наслову и тексту: свака реч из упита мора да се нађе,
+     * без обзира на писмо, велика слова и квачице.
+     */
+    public function scopeSearch(Builder $query, string $term): void
+    {
+        foreach (Srpski::searchWords($term) as $word) {
+            $query->where('search_text', 'like', "%{$word}%");
+        }
     }
 
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Документа приложена уз чланак (приказују се на дну чланка).
+     */
+    public function files(): HasMany
+    {
+        return $this->hasMany(File::class)->orderBy('order')->orderBy('id');
     }
 
     public function tags(): BelongsToMany

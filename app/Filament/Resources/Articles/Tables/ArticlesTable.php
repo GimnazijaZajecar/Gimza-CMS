@@ -31,7 +31,8 @@ class ArticlesTable
                     ->imageSize(48),
                 TextColumn::make('title')
                     ->label('Наслов')
-                    ->searchable()
+                    // Претрага ради и на латиници и на ћирилици (Article::scopeSearch).
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->search($search))
                     ->sortable()
                     ->limit(50)
                     ->description(fn (Article $record): ?string => $record->category?->full_name),

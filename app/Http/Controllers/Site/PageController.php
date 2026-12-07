@@ -29,7 +29,7 @@ class PageController extends SiteController
         // Чланци изабрани у формулару странице, редоследом из формулара.
         $articles = $page->articles()
             ->unless($canPreview, fn (Builder $query) => $query->published())
-            ->with('category')
+            ->with(['category', 'files' => fn ($query) => $query->where('is_active', true)])
             ->get();
 
         $children = $page->children()

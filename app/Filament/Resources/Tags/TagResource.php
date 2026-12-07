@@ -16,7 +16,7 @@ use Filament\Tables\Table;
 use UnitEnum;
 
 /**
- * Ознаке се праве из падајуће листе у формулару чланка.
+ * Тагови се праве из падајуће листе у формулару чланка.
  * Овде се само преименују или бришу.
  */
 class TagResource extends Resource
@@ -31,11 +31,11 @@ class TagResource extends Resource
 
     protected static ?int $navigationSort = 3;
 
-    protected static ?string $navigationLabel = 'Ознаке';
+    protected static ?string $navigationLabel = 'Тагови';
 
-    protected static ?string $modelLabel = 'ознака';
+    protected static ?string $modelLabel = 'таг';
 
-    protected static ?string $pluralModelLabel = 'ознаке';
+    protected static ?string $pluralModelLabel = 'тагови';
 
     protected static ?string $recordTitleAttribute = 'name';
 

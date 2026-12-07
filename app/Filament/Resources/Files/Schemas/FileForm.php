@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Files\Schemas;
 use App\Filament\Support\Fields;
 use App\Models\File;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -31,6 +32,25 @@ class FileForm
         'text/csv',
     ];
 
+    /**
+     * Поље за фајл (и у овом формулару и у делу „Документа“ у формулару чланка).
+     */
+    public static function upload(): FileUpload
+    {
+        return FileUpload::make('path')
+            ->label('Фајл')
+            ->disk('public')
+            ->directory('dokumenta')
+            ->visibility('public')
+            ->storeFileNamesIn('file_name')
+            ->acceptedFileTypes(self::ACCEPTED_TYPES)
+            ->maxSize(20 * 1024)
+            ->downloadable()
+            ->openable()
+            ->required()
+            ->helperText('PDF, Word, Excel, PowerPoint, OpenDocument, TXT, CSV или ZIP до 20 MB. Врста фајла се препознаје по екстензији.');
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema
@@ -43,20 +63,14 @@ class FileForm
                             ->label('ИД')
                             ->visibleOn('edit'),
                         Fields::title('title', 'Назив'),
-                        Fields::slug('dokumenta')
-                            ->helperText('Од ове адресе се прави линк за преузимање на сајту, нпр. /dokumenta/raspored-zvonjenja.'),
-                        FileUpload::make('path')
-                            ->label('Фајл')
-                            ->disk('public')
-                            ->directory('dokumenta')
-                            ->visibility('public')
-                            ->storeFileNamesIn('file_name')
-                            ->acceptedFileTypes(self::ACCEPTED_TYPES)
-                            ->maxSize(20 * 1024)
-                            ->downloadable()
-                            ->openable()
+                        Select::make('article_id')
+                            ->label('Чланак')
+                            ->relationship('article', 'title')
+                            ->searchable()
+                            ->preload()
                             ->required()
-                            ->helperText('PDF, Word, Excel, PowerPoint, OpenDocument, TXT, CSV или ZIP до 20 MB. Врста фајла се препознаје по екстензији.'),
+                            ->helperText('Документ нема своју страницу: приказује се на дну изабраног чланка.'),
+                        self::upload(),
                         Toggle::make('is_active')
                             ->label('Видљиво на сајту')
                             ->default(true),

@@ -1,5 +1,12 @@
-{{-- Део 2: Почетна страница. --}}
+{{--
+    Део 2: Почетна страница, по макети: увод са издвојеним чланцима, брзи линкови,
+    новости, догађаји, смерови и упис, о школи, пројекти и подкаст, галерија, признања.
+    Чланци, догађаји, пројекти, галерије и брзи линкови су из панела;
+    стални текстови (смерови, упис, историја, подкаст) су у config/gimza.php → home.
+--}}
 @extends('site.layout')
+
+@use('App\Support\Srpski')
 
 @section('content')
     @admin
@@ -8,96 +15,312 @@
         @endpush
     @endadmin
 
-    <h1 class="visually-hidden">{{ config('gimza.school.name') }}</h1>
-
-    @if ($lead = $featured->first())
-        <section class="hero grid-paper" aria-labelledby="izdvojeno">
-            <div class="container hero-grid">
-                <a class="hero-media" href="{{ $lead->url }}" tabindex="-1" aria-hidden="true">
-                    @include('site.partials.article-visual', ['article' => $lead])
-                </a>
-
-                <div class="hero-text">
-                    <p class="meta">
-                        <span class="tag tag-{{ $lead->type->value }}">{{ $lead->type->getLabel() }}</span>
-                        <time datetime="{{ $lead->published_at?->toDateString() }}">{{ $lead->published_at?->isoFormat('D. MMMM YYYY.') }}</time>
-                    </p>
-                    <h2 class="hero-title" id="izdvojeno"><a href="{{ $lead->url }}">{{ $lead->title }}</a></h2>
-                    <p class="hero-excerpt">{{ $lead->excerpt }}</p>
-                    <a class="button" href="{{ $lead->url }}">Прочитај цео текст</a>
+    {{-- Увод --}}
+    <section class="hero">
+        <div class="wrap hero-grid">
+            <div>
+                <p class="hero-kicker">{{ $home['hero']['kicker'] }}</p>
+                <h1>{{ config('gimza.school.name') }}</h1>
+                <p class="hero-lead">{{ $home['hero']['lead'] }}</p>
+                <div class="hero-actions">
+                    <a href="#upis" class="btn btn-primary">Упис у први разред</a>
+                    <a href="#o-skoli" class="btn btn-secondary">Упознај школу</a>
                 </div>
+                @if (filled($home['hero']['quote'] ?? null))
+                    <p class="hero-quote">{{ $home['hero']['quote'] }} <cite>{{ $home['hero']['quote_author'] }}</cite></p>
+                @endif
             </div>
 
-            @if ($featured->count() > 1)
-                <div class="container">
-                    <ul class="hero-more">
-                        @foreach ($featured->skip(1) as $article)
-                            <li>
-                                <a class="hero-more-item" href="{{ $article->url }}">
-                                    <span class="hero-more-date">{{ $article->published_at?->format('d.m.') }}</span>
-                                    <span class="hero-more-title">{{ $article->title }}</span>
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
+            @if ($featured->isNotEmpty())
+                {{-- Издвојени чланци (поље „Издвојено на почетној страни“), без аутоматског листања. --}}
+                <div @class(['banner', 'is-single' => $featured->count() === 1]) role="region" aria-roledescription="карусел" aria-label="Издвојено" data-banner>
+                    @foreach ($featured as $article)
+                        <article @class(['slide', 'active' => $loop->first]) id="izdvojeno-{{ $loop->iteration }}" @if ($featured->count() > 1) role="tabpanel" aria-label="{{ $loop->iteration }} од {{ $featured->count() }}" @endif>
+                            <div class="slide-media">
+                                @if ($article->image_url)
+                                    <img src="{{ $article->image_url }}" alt="" @unless ($loop->first) loading="lazy" @endunless>
+                                @endif
+                            </div>
+                            @unless ($article->image_url)
+                                <div class="slide-years" aria-hidden="true"><span>{{ config('gimza.school.founded') }}</span><i></i><span>{{ now()->year }}</span></div>
+                            @endunless
+                            <span class="chip">{{ $article->category?->name ?? $article->type->getLabel() }}</span>
+                            <h2>{{ $article->title }}</h2>
+                            @if ($article->excerpt !== '')
+                                <p>{{ $article->excerpt }}</p>
+                            @endif
+                            <a href="{{ $article->url }}" class="slide-link"><span class="sr-only">Прочитај: {{ $article->title }}</span></a>
+                        </article>
+                    @endforeach
+
+                    @if ($featured->count() > 1)
+                        <div class="banner-controls">
+                            <div class="banner-dots" role="tablist" aria-label="Изабери издвојену вест">
+                                @foreach ($featured as $article)
+                                    <button type="button" role="tab" aria-selected="{{ $loop->first ? 'true' : 'false' }}" aria-controls="izdvojeno-{{ $loop->iteration }}" aria-label="Вест {{ $loop->iteration }}"></button>
+                                @endforeach
+                            </div>
+                            <div class="banner-arrows">
+                                <button type="button" data-banner-prev aria-label="Претходна вест"><x-site-icon name="arrow-left" /></button>
+                                <button type="button" data-banner-next aria-label="Следећа вест"><x-site-icon name="arrow" /></button>
+                            </div>
+                        </div>
+                    @endif
                 </div>
             @endif
+        </div>
+    </section>
+
+    {{-- Брзи линкови (Сајт → Мени → „Брзи линкови на почетној“) --}}
+    @if ($quickLinks->isNotEmpty())
+        <section class="quick" aria-label="Брзи линкови">
+            <div class="wrap">
+                <ul class="quick-grid">
+                    @foreach ($quickLinks as $item)
+                        <li>
+                            <a href="{{ $item->href }}" class="quick-link" @if ($item->opensInNewTab()) target="_blank" rel="noopener" @endif>
+                                <span class="quick-icon"><x-site-icon :name="$item->icon ?: 'arrow'" /></span>
+                                <span>{{ $item->label }}@if ($item->note)<small>{{ $item->note }}</small>@endif @if ($item->opensInNewTab())<span class="sr-only"> (отвара се у новом прозору)</span>@endif</span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
         </section>
     @endif
 
-    <div class="container home-columns">
-        <section aria-labelledby="novosti">
+    {{-- Новости --}}
+    <section class="section section-white" id="novosti" aria-labelledby="novosti-naslov">
+        <div class="wrap">
             <div class="section-head">
-                <h2 id="novosti">Новости</h2>
-                <a href="{{ route('vesti.index') }}">Све вести</a>
+                <div>
+                    <h2 id="novosti-naslov">Новости</h2>
+                    <p>Такмичења, пројекти и свакодневица школе.</p>
+                </div>
+                <a href="{{ route('vesti.index') }}" class="text-link">Све новости <x-site-icon name="arrow" /></a>
             </div>
 
-            @if ($news->isEmpty())
-                <p class="empty">Још нема објављених вести.</p>
-            @else
-                @include('site.partials.ledger', ['articles' => $news])
-            @endif
-        </section>
+            @if ($lead = $news->first())
+                <div class="news-grid">
+                    <a href="{{ $lead->url }}" class="news-lead">
+                        @include('site.partials.article-media', ['article' => $lead])
+                        <div class="news-lead-body">
+                            <div class="meta">
+                                <span class="chip">{{ $lead->category?->name ?? $lead->type->getLabel() }}</span>
+                                <time datetime="{{ $lead->published_at?->toDateString() }}">{{ Srpski::date($lead->published_at) }}</time>
+                            </div>
+                            <h3>{{ $lead->title }}</h3>
+                            @if ($lead->excerpt !== '')
+                                <p>{{ $lead->excerpt }}</p>
+                            @endif
+                        </div>
+                    </a>
 
-        <div class="home-side">
-            <section aria-labelledby="dogadjaji">
-                <div class="section-head">
-                    <h2 id="dogadjaji">Догађаји</h2>
-                    <a href="{{ route('dogadjaji.index') }}">Сви догађаји</a>
+                    @if ($news->count() > 1)
+                        <div class="news-list">
+                            @foreach ($news->skip(1) as $article)
+                                @include('site.partials.news-item', ['article' => $article])
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
-
-                @forelse ($events as $event)
-                    @include('site.partials.event', ['event' => $event])
-                @empty
-                    <p class="empty">Тренутно нема најављених догађаја.</p>
-                @endforelse
-            </section>
-
-            @if ($quickLinks->isNotEmpty())
-                <section aria-labelledby="brzi-linkovi">
-                    <h2 id="brzi-linkovi">Брзи линкови</h2>
-                    <ul class="quick-links">
-                        @foreach ($quickLinks as $item)
-                            <li>@include('site.partials.menu-link', ['item' => $item, 'class' => 'quick-link'])</li>
-                        @endforeach
-                    </ul>
-                </section>
+            @else
+                <p class="empty">Још нема објављених вести.</p>
             @endif
         </div>
-    </div>
+    </section>
 
-    @if ($galleries->isNotEmpty())
-        <section class="container home-gallery" aria-labelledby="galerija">
+    {{-- Догађаји --}}
+    <section class="section" id="dogadjaji" aria-labelledby="dogadjaji-naslov">
+        <div class="wrap">
             <div class="section-head">
-                <h2 id="galerija">Из галерије</h2>
-                <a href="{{ route('galerija.index') }}">Цела галерија</a>
+                <div>
+                    <h2 id="dogadjaji-naslov">Догађаји</h2>
+                    <p>Шта нас очекује у наредним недељама.</p>
+                </div>
+                <a href="{{ route('dogadjaji.index') }}" class="text-link">Сви догађаји <x-site-icon name="arrow" /></a>
             </div>
 
-            <ul class="gallery-grid">
-                @foreach ($galleries as $gallery)
-                    <li>@include('site.partials.gallery-card', ['gallery' => $gallery])</li>
+            @if ($events->isNotEmpty())
+                <ul class="events-grid">
+                    @foreach ($events as $event)
+                        <li>@include('site.partials.event', ['event' => $event])</li>
+                    @endforeach
+                </ul>
+            @else
+                <p class="empty">Тренутно нема најављених догађаја.</p>
+            @endif
+        </div>
+    </section>
+
+    {{-- Смерови и упис --}}
+    <section class="section section-white" id="upis" aria-labelledby="upis-naslov">
+        <div class="wrap">
+            <div class="section-head">
+                <div>
+                    <h2 id="upis-naslov">Смерови и упис</h2>
+                    <p>{{ $home['tracks']['lead'] }}</p>
+                </div>
+                @if ($enrolUrl)
+                    <a href="{{ $enrolUrl }}" class="text-link">Све о упису <x-site-icon name="arrow" /></a>
+                @endif
+            </div>
+
+            <div class="tracks">
+                @foreach ($home['tracks']['items'] as $track)
+                    <a href="{{ $enrolUrl ?: '#upis' }}" class="track">
+                        <div class="track-top">
+                            <span class="track-icon"><x-site-icon :name="$track['icon']" /></span>
+                            @if (filled($track['note'] ?? null))
+                                <span class="chip">{{ $track['note'] }}</span>
+                            @endif
+                        </div>
+                        <h3>{{ $track['title'] }}</h3>
+                        <p>{{ $track['text'] }}</p>
+                        <dl>
+                            <div><dt>Места</dt><dd>{{ $track['places'] }}</dd></div>
+                            <div><dt>Шифра</dt><dd>{{ $track['code'] }}</dd></div>
+                        </dl>
+                    </a>
                 @endforeach
-            </ul>
+            </div>
+
+            <div class="enrol">
+                <div>
+                    <h3>{{ $home['enrol']['title'] }}</h3>
+                    <p>{{ $home['enrol']['text'] }}</p>
+                    <div class="enrol-actions">
+                        <a href="{{ $home['enrol']['portal'] }}" class="btn btn-blue" target="_blank" rel="noopener">Пријави се на порталу<span class="sr-only"> (отвара се у новом прозору)</span></a>
+                        @if ($enrolUrl)
+                            <a href="{{ $enrolUrl }}" class="btn btn-secondary">Услови и рокови</a>
+                        @endif
+                    </div>
+                </div>
+                <div class="score">
+                    <h4>{{ $home['enrol']['score_title'] }}</h4>
+                    <div class="score-bar" aria-hidden="true"><i></i><i></i></div>
+                    <ul class="score-rows">
+                        @foreach ($home['enrol']['score'] as [$label, $points])
+                            <li>{{ $label }} <b>{{ $points }}</b></li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- О школи --}}
+    <section class="section section-ink about" id="o-skoli" aria-labelledby="o-skoli-naslov">
+        <div class="wrap">
+            <div class="about-grid">
+                <div class="about-text">
+                    <h2 id="o-skoli-naslov">{{ $home['about']['title'] }}</h2>
+                    <p>{{ $home['about']['text'] }}</p>
+                    @if (filled($home['about']['link'] ?? null))
+                        <a href="{{ $home['about']['link'] }}" class="text-link">Прочитај историју Гимназије <x-site-icon name="arrow" /></a>
+                    @endif
+
+                    @if (! empty($home['about']['alumni']))
+                        <div class="alumni">
+                            <h3>Гимназију су похађали</h3>
+                            <ul>
+                                @foreach ($home['about']['alumni'] as $name)
+                                    <li>{{ $name }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                </div>
+
+                <ol class="timeline">
+                    @foreach ($home['about']['timeline'] as [$year, $title, $text])
+                        <li><b>{{ $year }}</b><div><h3>{{ $title }}</h3><p>{{ $text }}</p></div></li>
+                    @endforeach
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    {{-- Пројекти и подкаст --}}
+    <section class="section" id="projekti" aria-labelledby="projekti-naslov">
+        <div class="wrap">
+            <div class="section-head">
+                <div>
+                    <h2 id="projekti-naslov">Пројекти</h2>
+                    <p>{{ $home['projects_lead'] }}</p>
+                </div>
+                @if ($projectsUrl)
+                    <a href="{{ $projectsUrl }}" class="text-link">Сви пројекти <x-site-icon name="arrow" /></a>
+                @endif
+            </div>
+
+            <div class="split">
+                @if ($projects->isNotEmpty())
+                    <div class="projects">
+                        @foreach ($projects as $project)
+                            <a href="{{ $project->url }}" class="project">
+                                <h3>{{ $project->title }}</h3>
+                                @if ($project->excerpt !== '')
+                                    <p>{{ \Illuminate\Support\Str::limit($project->excerpt, 120) }}</p>
+                                @endif
+                            </a>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="empty">Пројекти се ускоро додају.</p>
+                @endif
+
+                @if (! empty($home['podcast']['episodes']))
+                    <aside class="podcast" id="podkast" aria-labelledby="podkast-naslov">
+                        <h3 id="podkast-naslov">{{ $home['podcast']['title'] }}</h3>
+                        <p>{{ $home['podcast']['text'] }}</p>
+                        <div class="episodes">
+                            @foreach ($home['podcast']['episodes'] as [$title, $note, $url])
+                                <a href="{{ $url }}" class="episode" target="_blank" rel="noopener">
+                                    <span class="play"><x-site-icon name="play" /></span>
+                                    <span>{{ $title }}<small>{{ $note }}</small><span class="sr-only"> (отвара се у новом прозору)</span></span>
+                                </a>
+                            @endforeach
+                        </div>
+                    </aside>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    {{-- Галерија: четири најновије галерије --}}
+    @if ($galleries->isNotEmpty())
+        <section class="section section-white" id="galerija" aria-labelledby="galerija-naslov">
+            <div class="wrap">
+                <div class="section-head">
+                    <div>
+                        <h2 id="galerija-naslov">Из галерије</h2>
+                        <p>Екскурзије, прославе и такмичења кроз фотографије.</p>
+                    </div>
+                    <a href="{{ route('galerija.index') }}" class="text-link">Цела галерија <x-site-icon name="arrow" /></a>
+                </div>
+                <ul class="albums">
+                    @foreach ($galleries as $gallery)
+                        <li>@include('site.partials.album', ['gallery' => $gallery])</li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
+
+    {{-- Признања --}}
+    @if (filled($home['labels']['title'] ?? null))
+        <section class="labels" aria-label="Признања">
+            <div class="wrap">
+                <p><strong>{{ $home['labels']['title'] }}</strong>{{ $home['labels']['text'] }}</p>
+                @if (! empty($home['labels']['images']))
+                    <ul>
+                        @foreach ($home['labels']['images'] as [$src, $alt])
+                            <li><img src="{{ $src }}" alt="{{ $alt }}" loading="lazy" onerror="this.closest('li').remove()"></li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
         </section>
     @endif
 @endsection

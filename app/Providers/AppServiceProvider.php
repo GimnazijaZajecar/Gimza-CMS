@@ -47,8 +47,10 @@ class AppServiceProvider extends ServiceProvider
         View::composer('site.layout', function (\Illuminate\View\View $view): void {
             $view->with([
                 'mainMenu' => MenuItem::tree(MenuLocation::Glavni),
+                'topMenu' => MenuItem::tree(MenuLocation::Traka),
                 'footerMenu' => MenuItem::tree(MenuLocation::Podnozje),
                 'school' => config('gimza.school'),
+                'links' => config('gimza.links'),
             ]);
         });
 

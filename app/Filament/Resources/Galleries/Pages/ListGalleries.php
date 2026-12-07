@@ -10,12 +10,12 @@ class ListGalleries extends ListRecords
 {
     protected static string $resource = GalleryResource::class;
 
-    protected ?string $subheading = 'Сајт има једну галерију. Овде се праве њене подгалерије (албуми), а слике се додају у сваку подгалерију.';
+    protected ?string $subheading = 'Свака галерија има своје фотографије или линк ка спољном албуму. Најновије галерије се виде на почетној страни сајта.';
 
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Нова подгалерија'),
+            CreateAction::make()->label('Нова галерија'),
         ];
     }
 }

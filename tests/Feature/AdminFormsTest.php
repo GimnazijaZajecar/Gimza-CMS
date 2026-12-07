@@ -143,6 +143,47 @@ class AdminFormsTest extends TestCase
         $this->assertSame('/o-nama', $item->fresh()->href);
     }
 
+    public function test_menu_item_can_only_open_a_submenu(): void
+    {
+        $item = MenuItem::create(['menu' => MenuLocation::Glavni, 'label' => 'Документа', 'url' => '/dokumenta']);
+
+        Livewire::test(EditMenuItem::class, ['record' => $item->getRouteKey()])
+            ->assertSchemaStateSet(['link_type' => 'link'])
+            ->fillForm(['link_type' => 'podmeni'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue($item->fresh()->isSubmenuOnly());
+
+        // Подставка мора да води на страницу или линк.
+        $child = MenuItem::create(['menu' => MenuLocation::Glavni, 'label' => 'Статут', 'url' => '/statut']);
+
+        Livewire::test(EditMenuItem::class, ['record' => $child->getRouteKey()])
+            ->fillForm(['link_type' => 'podmeni', 'parent_id' => $item->id])
+            ->call('save')
+            ->assertHasFormErrors(['parent_id']);
+
+        // Премештена ставка носи своје подставке у нови мени (нпр. „Документа“ у подножје).
+        $child->update(['parent_id' => $item->id]);
+
+        Livewire::test(EditMenuItem::class, ['record' => $item->getRouteKey()])
+            ->fillForm(['menu' => MenuLocation::Podnozje->value])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(MenuLocation::Podnozje, $child->fresh()->menu);
+
+        // Брзи линк има иконицу и кратак опис.
+        $quick = MenuItem::create(['menu' => MenuLocation::Brzi, 'label' => 'Распоред часова', 'url' => '/raspored-casova']);
+
+        Livewire::test(EditMenuItem::class, ['record' => $quick->getRouteKey()])
+            ->fillForm(['icon' => 'calendar', 'note' => 'I-1 до IV-4'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(['calendar', 'I-1 до IV-4'], [$quick->fresh()->icon, $quick->fresh()->note]);
+    }
+
     public function test_page_chooses_its_articles_in_order(): void
     {
         $page = Page::create(['title' => 'О школи']);

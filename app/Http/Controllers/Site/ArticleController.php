@@ -16,7 +16,7 @@ class ArticleController extends SiteController
     {
         $article = Article::query()
             ->where('slug', $slug)
-            ->with(['category.parent', 'tags', 'pages'])
+            ->with(['category.parent', 'tags', 'pages', 'files' => fn ($query) => $query->where('is_active', true)])
             ->firstOrFail();
 
         // Посетиоци виде само објављене чланке.
@@ -34,6 +34,7 @@ class ArticleController extends SiteController
             ->published()
             ->where('type', $article->type)
             ->whereKeyNot($article->getKey())
+            ->with('category')
             ->latestFirst()
             ->take(3)
             ->get();

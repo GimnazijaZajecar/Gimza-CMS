@@ -39,6 +39,14 @@ class HomeController extends SiteController
             ->take(5)
             ->get();
 
+        $projects = Article::query()
+            ->published()
+            ->where('type', ArticleType::Projekat)
+            ->with(['category', 'pages'])
+            ->latestFirst()
+            ->take(4)
+            ->get();
+
         $events = Article::query()
             ->published()
             ->where('type', ArticleType::Dogadjaj)
@@ -59,8 +67,13 @@ class HomeController extends SiteController
             'featured' => $featured,
             'news' => $news,
             'events' => $events,
+            'projects' => $projects,
+            // Страница на којој су пројекти (Сајт → Странице), за линк „Сви пројекти“.
+            'projectsUrl' => $projects->flatMap->pages->firstWhere('is_active', true)?->path,
             'quickLinks' => MenuItem::tree(MenuLocation::Brzi),
             'galleries' => $galleries,
+            'home' => config('gimza.home'),
+            'enrolUrl' => config('gimza.links.enrol'),
         ]);
     }
 }

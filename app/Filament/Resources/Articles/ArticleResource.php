@@ -14,6 +14,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
 
 class ArticleResource extends Resource
@@ -35,6 +36,14 @@ class ArticleResource extends Resource
     protected static ?string $pluralModelLabel = 'чланци';
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    /**
+     * Глобална претрага у заглављу панела: ради и на латиници и на ћирилици.
+     */
+    protected static function applyGlobalSearchAttributeConstraints(Builder $query, string $search): void
+    {
+        $query->search($search);
+    }
 
     public static function form(Schema $schema): Schema
     {

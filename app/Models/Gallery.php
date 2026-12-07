@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Подгалерија школске галерије (нпр. „Дан школе 2026“).
+ * Галерија школе (нпр. „Дан школе 2026“).
  */
 class Gallery extends Model
 {

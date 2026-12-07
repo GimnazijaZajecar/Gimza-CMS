@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Site\ArticleController;
-use App\Http\Controllers\Site\DocumentController;
 use App\Http\Controllers\Site\EventController;
 use App\Http\Controllers\Site\ExamScheduleController;
 use App\Http\Controllers\Site\GalleryController;
@@ -17,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Сајт приказује садржај из CMS-а (/admin). Подела одговара деловима сајта
-| из плана рада: 2 почетна, 3 вести, 4 догађаји, 5 наставници,
+| из плана рада: 2 почетна, 3 вести, 4 догађаји, 5 колектив,
 | 6 галерија и пројекти, 7 о школи. Део 1 (заглавље и подножје) је
 | resources/views/site/layout.blade.php.
 |
@@ -38,9 +37,6 @@ Route::get('/kolektiv', StaffController::class)->name('kolektiv');
 Route::get('/galerija', [GalleryController::class, 'index'])->name('galerija.index');
 Route::get('/galerija/{slug}', [GalleryController::class, 'show'])->name('galerija.show');
 Route::get('/projekti/{slug}', [ArticleController::class, 'show'])->name('projekti.show');
-
-Route::get('/dokumenta', [DocumentController::class, 'index'])->name('dokumenta.index');
-Route::get('/dokumenta/{slug}', [DocumentController::class, 'show'])->name('dokumenta.show');
 
 Route::get('/raspored-provera', ExamScheduleController::class)->name('raspored-provera');
 

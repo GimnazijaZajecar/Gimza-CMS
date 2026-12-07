@@ -18,6 +18,17 @@ enum ExamType: string implements HasColor, HasLabel
         };
     }
 
+    /**
+     * Кратак назив за табелу распореда: „контролни“, „писмени“.
+     */
+    public function shortLabel(): string
+    {
+        return match ($this) {
+            self::Kontrolni => 'контролни',
+            self::Pismeni => 'писмени',
+        };
+    }
+
     public function getColor(): string
     {
         return match ($this) {

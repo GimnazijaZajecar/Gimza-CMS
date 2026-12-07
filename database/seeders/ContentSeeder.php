@@ -321,7 +321,7 @@ class ContentSeeder extends Seeder
                 'title' => 'Гимназија Зајечар',
                 'text' => '<p>Гимназија Зајечар основана је 1836. године. Једна је од најстаријих гимназија у Србији и прва средња школа у источној Србији.</p>'
                     .'<p>Школа данас има шеснаест одељења, по четири у сваком разреду, и уписује ученике на смерове:</p>'
-                    .'<ul><li>Природно-математички смер</li><li>Друштвено-језички смер</li><li>Општи тип</li><li>Одељење за ученике са посебним способностима за рачунарство и информатику</li></ul>'
+                    .'<ul><li>Природно-математички смер</li><li>Друштвено-језички смер</li><li>Одељење за ученике са посебним способностима за рачунарство и информатику</li></ul>'
                     .'<p>Гимназија је прва гимназија у Србији која је добила Makers Lab и носилац је ознаке STEM School Label.</p>',
             ],
             'tekst-istorija' => [
@@ -347,7 +347,7 @@ class ContentSeeder extends Seeder
             'tekst-plan-nastave' => [
                 'title' => 'План наставе и учења',
                 'text' => '<p>Гимназија Зајечар образује ученике на следећим смеровима:</p>'
-                    .'<ul><li>Природно-математички смер</li><li>Друштвено-језички смер</li><li>Општи тип</li><li>Одељење за ученике са посебним способностима за рачунарство и информатику</li></ul>'
+                    .'<ul><li>Природно-математички смер</li><li>Друштвено-језички смер</li><li>Одељење за ученике са посебним способностима за рачунарство и информатику</li></ul>'
                     .'<h2>Изборни програми</h2>'
                     .'<p>Ученици првог разреда бирају два од четири изборна програма:</p>'
                     .'<ul><li>Здравље и спорт</li><li>Уметност и дизајн</li><li>Примењене науке</li><li>Језик, медији и култура</li></ul>',
@@ -355,7 +355,7 @@ class ContentSeeder extends Seeder
             'tekst-upis' => [
                 'title' => 'Упис у први разред',
                 'text' => '<p>Подаци за упис у школској 2024/25. години:</p>'
-                    .'<ul><li>Природно-математички смер (ZAZA GA 4R04S) – 56 ученика</li><li>Друштвено-језички смер (ZAZA GA 4R01S) – 56 ученика</li><li>Општи тип (ZAZA GA 4R03S)</li><li>Ученици са посебним способностима за рачунарство и информатику (ZAZA GA 4R31S)</li></ul>'
+                    .'<ul><li>Природно-математички смер (ZAZA GA 4R04S) – 56 ученика</li><li>Друштвено-језички смер (ZAZA GA 4R01S) – 56 ученика</li><li>Ученици са посебним способностима за рачунарство и информатику (ZAZA GA 4R31S)</li></ul>'
                     .'<h2>Бодовање</h2>'
                     .'<p>Кандидати се рангирају на основу успеха из шестог, седмог и осмог разреда (до 60 бодова), завршног испита (до 40 бодова) и награда са такмичења.</p>'
                     .'<h2>Пријемни испит за ИТ одељење</h2>'
@@ -384,7 +384,7 @@ class ContentSeeder extends Seeder
             'tekst-dokumenta-za-prenos' => [
                 'title' => 'Документа са старог сајта (за пренос)',
                 'status' => ArticleStatus::Nacrt,
-                'text' => '<p>НАПОМЕНА ЗА УРЕДНИКЕ: ова документа су на старом сајту и треба их отпремити у одељак Документа.</p>'
+                'text' => '<p>НАПОМЕНА ЗА УРЕДНИКЕ: ова документа су на старом сајту. Отпремите их уз чланак коме припадају (Садржај → Чланци → чланак → одељак „Документа“), а ставке менија „Документа“ преусмерите на те чланке.</p>'
                     .'<ul>'
                     .'<li><a href="https://www.gimza.edu.rs/skolski-program/">Школски програм</a></li>'
                     .'<li><a href="https://www.gimza.edu.rs/statut-skole/">Статут школе</a></li>'
@@ -459,74 +459,118 @@ class ContentSeeder extends Seeder
     }
 
     /**
-     * Мени по узору на стари сајт. Ставка: [назив, линк или null, страница или null, подставке, нови прозор].
+     * Мени по макети новог сајта (index1.html). Ставка: [назив, линк или null, страница или null,
+     * подставке, нови прозор, иконица, кратак опис]. Без линка и странице ставка само отвара подмени.
+     *
+     * Документа и контакт су у подножју. Документа и још неке ставке воде на стари сајт док се
+     * садржај не пренесе (нацрт „Документа са старог сајта (за пренос)“).
      *
      * @param  array<string, Page>  $pages
      */
     protected function seedMenu(array $pages): void
     {
+        $old = 'https://www.gimza.edu.rs';
+        $calendar = 'https://prosveta.gov.rs/wp-content/uploads/2026/06/KALENDAR-SREDNJE-PRAVILNIK-2026-2027.pdf';
+        $textbooks = 'http://www.gimza.edu.rs/wp-content/uploads/2024/07/Одлука-о-избору-уџбеника-2023-измењена-2.pdf';
+        $generations = $old.'/generacije-gimnazijalaca/';
+        $youtube = 'https://www.youtube.com/channel/UC25_DNmIo857qvmA2-0rwTQ';
+        $pogled = 'http://www.gimza.edu.rs/wp-content/uploads/2022/12/поглед-2.pdf';
+        $informator = $old.'/%d0%b8%d0%bd%d1%84%d0%be%d1%80%d0%bc%d0%b0%d1%82%d0%be%d1%80-%d0%be-%d1%80%d0%b0%d0%b4%d1%83/';
+        $finances = $old.'/%d1%84%d0%b8%d0%bd%d0%b0%d0%bd%d1%81%d0%b8%d1%98%d0%b5/';
+
         $main = [
             ['Насловна', '/', null],
             ['О школи', null, 'o-skoli', [
                 ['Историја Гимназије', null, 'istorija-gimnazije'],
-                ['Ученички парламент', null, 'ucenicki-parlament'],
                 ['Колектив', '/kolektiv', null],
+                ['Ученички парламент', null, 'ucenicki-parlament'],
                 ['План наставе и учења', null, 'plan-nastave-i-ucenja'],
+                ['Генерације гимназијалаца', $generations, null, [], true],
             ]],
             ['Новости', '/vesti', null, [
                 ['Успеси', '/vesti?vrsta=uspeh', null],
                 ['Догађаји', '/dogadjaji', null],
             ]],
-            ['За ученике', null, 'za-ucenike', [
+            ['За ученике', null, null, [
                 ['Распоред часова', null, 'raspored-casova'],
                 ['Распоред писмених и контролних задатака', '/raspored-provera', null],
+                ['Сатница звона', null, 'satnica-zvona'],
                 ['Време пријема родитеља', null, 'vreme-prijema-roditelja'],
-                ['Календар рада', 'http://www.gimza.edu.rs/wp-content/uploads/2024/12/Kalendar-izmenjeni-2024-2025.pdf', null, [], true],
-                ['Уџбеници 2023–2027.', 'http://www.gimza.edu.rs/wp-content/uploads/2024/07/Одлука-о-избору-уџбеника-2023-измењена-2.pdf', null, [], true],
-                ['Добро јутро Гимзо', 'https://www.youtube.com/channel/UC25_DNmIo857qvmA2-0rwTQ', null, [], true],
+                ['Допунска и додатна настава, секције', $old.'/raspored-casova-dopunske-dodatne-nastave-sekcija-odeljenjskih-zajednica/', null, [], true],
+                ['Уџбеници 2023–2027.', $textbooks, null, [], true],
+                ['Календар рада 2026/27.', $calendar, null, [], true],
+                ['Упутство за израду матурских радова', 'http://www.gimza.edu.rs/wp-content/uploads/2021/01/uputstvo_za_maturski_rad2-v1.pdf', null, [], true],
+                ['Савети за учење', $old.'/saveti-za-ucenje/', null, [], true],
+                ['Ванредни ученици', $old.'/vanredni-ucenici/', null, [], true],
             ]],
-            ['Упис', null, 'upis'],
-            ['Пројекти', null, 'projekti'],
-            ['Документа', '/dokumenta', null],
             ['Галерија', '/galerija', null],
-            ['Мој есДневник', 'https://moj.esdnevnik.rs/login', null, [], true],
-            ['Контакт', null, 'kontakt'],
         ];
 
-        foreach ($main as $order => $item) {
-            $parent = $this->menuItem(MenuLocation::Glavni, $item, $pages, $order);
+        $this->seedMenuItems(MenuLocation::Glavni, $main, $pages);
+
+        // Горња трака изнад заглавља.
+        $this->seedMenuItems(MenuLocation::Traka, [
+            ['есДневник', 'https://moj.esdnevnik.rs/login', null, [], true],
+            ['Распоред наставе', 'https://www.rasporednastave.gov.rs/', null, [], true],
+            ['Facebook', 'https://www.facebook.com/gimzajecar', null, [], true],
+        ], $pages);
+
+        // Подножје: ставке са подставкама су колоне, остале иду у доњи ред.
+        $this->seedMenuItems(MenuLocation::Podnozje, [
+            ['О школи', null, null, [
+                ['Историја', null, 'istorija-gimnazije'],
+                ['Колектив', '/kolektiv', null],
+                ['Ученички парламент', null, 'ucenicki-parlament'],
+                ['Пројекти', null, 'projekti'],
+                ['Генерације', $generations, null, [], true],
+            ]],
+            ['За ученике', null, null, [
+                ['Распоред часова', null, 'raspored-casova'],
+                ['Распоред провера', '/raspored-provera', null],
+                ['Пријем родитеља', null, 'vreme-prijema-roditelja'],
+                ['Уџбеници', $textbooks, null, [], true],
+            ]],
+            ['Документа', null, null, [
+                ['Школски програм', $old.'/skolski-program/', null, [], true],
+                ['Статут школе', $old.'/statut-skole/', null, [], true],
+                ['Правилници и пословници', $old.'/pravilnici-i-poslovnici-skole/', null, [], true],
+                ['Развојни план школе', $old.'/razvojni-plan-skole/', null, [], true],
+                ['Годишњи план рада школе', $old.'/godisnji-plan-rada-skole/', null, [], true],
+                ['Информатор о раду', $informator, null, [], true],
+                ['Финансије', $finances, null, [], true],
+            ]],
+            ['Школа на мрежи', null, null, [
+                ['Facebook', 'https://www.facebook.com/gimzajecar', null, [], true],
+                ['YouTube', $youtube, null, [], true],
+                ['Подкаст', '/#podkast', null],
+                ['Часопис „Поглед“', $pogled, null, [], true],
+                ['Јубилеј', 'http://www.jubilej.gimza.edu.rs/', null, [], true],
+            ]],
+        ], $pages);
+
+        // Брзи линкови на почетној страни, са иконицом и кратким описом.
+        $this->seedMenuItems(MenuLocation::Brzi, [
+            ['Распоред часова', null, 'raspored-casova', [], false, 'calendar', 'I-1 до IV-4'],
+            ['Распоред провера', '/raspored-provera', null, [], false, 'check', 'контролни и писмени'],
+            ['Упис у први разред', null, 'upis', [], false, 'layers', 'смерови и бодови'],
+            ['Пријем родитеља', null, 'vreme-prijema-roditelja', [], false, 'users', 'термини по наставнику'],
+            ['есДневник', 'https://moj.esdnevnik.rs/login', null, [], true, 'book', 'оцене и изостанци'],
+            ['Календар рада', $calendar, null, [], true, 'clock', 'распусти и празници'],
+        ], $pages);
+    }
+
+    /**
+     * @param  array<int, array<mixed>>  $items
+     * @param  array<string, Page>  $pages
+     */
+    protected function seedMenuItems(MenuLocation $menu, array $items, array $pages): void
+    {
+        foreach ($items as $order => $item) {
+            $parent = $this->menuItem($menu, $item, $pages, $order);
 
             foreach ($item[3] ?? [] as $childOrder => $child) {
-                $this->menuItem(MenuLocation::Glavni, $child, $pages, $childOrder, $parent);
+                $this->menuItem($menu, $child, $pages, $childOrder, $parent);
             }
-        }
-
-        $footer = [
-            ['Facebook', 'https://www.facebook.com/gimzajecar', null, [], true],
-            ['есДневник', 'https://esdnevnik.rs', null, [], true],
-            ['Распоред наставе', 'https://www.rasporednastave.gov.rs/', null, [], true],
-            ['Јубилеј', 'http://www.jubilej.gimza.edu.rs/', null, [], true],
-            ['Од игре до СТЕМ-а', 'http://fromgametostem.com', null, [], true],
-            ['Еколошки отисак', 'http://www.thinkchoosereduce.com', null, [], true],
-            ['Контакт', null, 'kontakt'],
-        ];
-
-        foreach ($footer as $order => $item) {
-            $this->menuItem(MenuLocation::Podnozje, $item, $pages, $order);
-        }
-
-        // Брзи линкови на почетној страни сајта.
-        $quick = [
-            ['Распоред провера', '/raspored-provera', null],
-            ['Распоред часова', null, 'raspored-casova'],
-            ['Упис у први разред', null, 'upis'],
-            ['Време пријема родитеља', null, 'vreme-prijema-roditelja'],
-            ['Документа', '/dokumenta', null],
-            ['Мој есДневник', 'https://moj.esdnevnik.rs/login', null, [], true],
-        ];
-
-        foreach ($quick as $order => $item) {
-            $this->menuItem(MenuLocation::Brzi, $item, $pages, $order);
         }
     }
 
@@ -565,7 +609,7 @@ class ContentSeeder extends Seeder
     }
 
     /**
-     * @param  array{0: string, 1: ?string, 2: ?string, 3?: array<mixed>, 4?: bool}  $item
+     * @param  array{0: string, 1: ?string, 2: ?string, 3?: array<mixed>, 4?: bool, 5?: string, 6?: string}  $item
      * @param  array<string, Page>  $pages
      */
     protected function menuItem(MenuLocation $menu, array $item, array $pages, int $order, ?MenuItem $parent = null): MenuItem
@@ -573,6 +617,8 @@ class ContentSeeder extends Seeder
         return MenuItem::create([
             'menu' => $menu,
             'label' => $item[0],
+            'icon' => $item[5] ?? null,
+            'note' => $item[6] ?? null,
             'url' => $item[1],
             'page_id' => $item[2] ? $pages[$item[2]]->id : null,
             'parent_id' => $parent?->id,
