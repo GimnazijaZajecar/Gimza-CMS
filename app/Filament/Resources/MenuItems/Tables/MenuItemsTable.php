@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\MenuItems\Tables;
 
 use App\Enums\MenuLocation;
+use App\Filament\Support\ParentFirstOrder;
 use App\Models\MenuItem;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -21,10 +22,8 @@ class MenuItemsTable
     {
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['parent', 'page']))
-            // Подставке стоје одмах испод своје надкатегорије.
-            ->defaultSort(fn (Builder $query): Builder => $query->orderByRaw(
-                'COALESCE((SELECT p."order" FROM menu_items AS p WHERE p.id = menu_items.parent_id), menu_items."order"), COALESCE(menu_items.parent_id, menu_items.id), menu_items.parent_id IS NOT NULL, menu_items."order"'
-            ))
+            // Подставке стоје одмах испод своје надставке.
+            ->defaultSort(fn (Builder $query): Builder => ParentFirstOrder::apply($query))
             ->groups([
                 Group::make('menu')
                     ->label('Мени')

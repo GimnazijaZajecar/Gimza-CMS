@@ -20,6 +20,10 @@ use Illuminate\Support\Carbon;
  *
  * Наслови и датуми објаве су са старог сајта, а текстови су кратки сажеци.
  * Имена ученика су изостављена.
+ *
+ * На серверу (APP_ENV=production) нема сажетака вести, тагова ни белешки за уреднике:
+ * праве вести, тагове, слике и документа доноси php artisan gimza:uvoz, који
+ * сажетке текстова страница мења пуним текстом са старог сајта.
  */
 class ContentSeeder extends Seeder
 {
@@ -65,11 +69,17 @@ class ContentSeeder extends Seeder
 
     public function run(): void
     {
+        $production = app()->isProduction();
+
         $this->seedCategories();
-        $this->seedTags();
-        $this->seedNews();
+
+        if (! $production) {
+            $this->seedTags();
+            $this->seedNews();
+        }
+
         $this->seedProjects();
-        $this->seedPageTexts();
+        $this->seedPageTexts(withDrafts: ! $production);
         $pages = $this->seedPages();
         $this->seedMenu($pages);
     }
@@ -313,8 +323,10 @@ class ContentSeeder extends Seeder
 
     /**
      * Текстови за странице сајта (О школи, Историја, Колектив...).
+     *
+     * @param  bool  $withDrafts  и нацрти са напоменама за уреднике (на серверу их нема)
      */
-    protected function seedPageTexts(): void
+    protected function seedPageTexts(bool $withDrafts = true): void
     {
         $texts = [
             'tekst-gimnazija-zajecar' => [
@@ -404,6 +416,10 @@ class ContentSeeder extends Seeder
 
         // Текстови страница немају датум на старом сајту; воде се од почетка школске године.
         foreach ($texts as $key => $item) {
+            if (! $withDrafts && ($item['status'] ?? null) === ArticleStatus::Nacrt) {
+                continue;
+            }
+
             $this->article($key, [
                 'type' => ArticleType::Tekst,
                 'date' => '2026-09-01 06:00',
@@ -448,7 +464,8 @@ class ContentSeeder extends Seeder
                 'is_active' => $definition[4] ?? true,
             ]);
 
-            foreach ($articleKeys as $index => $key) {
+            // На серверу нема сажетака вести и нацрта, па их нема ни на страницама.
+            foreach (array_values(array_filter($articleKeys, fn (string $key): bool => isset($this->articles[$key]))) as $index => $key) {
                 $page->pageArticles()->create(['article_id' => $this->articles[$key]->id, 'order' => $index]);
             }
 
@@ -603,7 +620,8 @@ class ContentSeeder extends Seeder
         $article->updated_at = $date;
         $article->save();
 
-        $article->tags()->attach(collect($item['tags'] ?? [])->map(fn (string $name) => $this->tags[$name]->id));
+        // На серверу нема измишљених тагова: праве тагове доноси пренос са старог сајта.
+        $article->tags()->attach(collect($item['tags'] ?? [])->filter(fn (string $name): bool => isset($this->tags[$name]))->map(fn (string $name) => $this->tags[$name]->id));
 
         return $this->articles[$key] = $article;
     }

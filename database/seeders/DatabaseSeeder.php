@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Почетни подаци преузети са сајта www.gimza.edu.rs:
@@ -14,7 +15,10 @@ use Illuminate\Support\Str;
  *  - GallerySeeder: галерије са линковима ка албумима,
  *  - StaffSeeder: колектив за страницу „Колектив“.
  *
- * Покретање: php artisan migrate:fresh --seed
+ * Покретање на рачунару: php artisan migrate:fresh --seed
+ *
+ * На серверу (APP_ENV=production) прави се само налог администратора са лозинком
+ * из .env (ADMIN_PASSWORD), без пробних налога за запослене. Види README.
  */
 class DatabaseSeeder extends Seeder
 {
@@ -25,6 +29,10 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        if (app()->isProduction() && blank(config('gimza.admin.password'))) {
+            throw new RuntimeException('Упишите ADMIN_PASSWORD у .env пре попуњавања базе на серверу.');
+        }
+
         static::$password = config('gimza.admin.password') ?: Str::password(12, symbols: false);
 
         $admin = User::create([
@@ -48,6 +56,14 @@ class DatabaseSeeder extends Seeder
             ContentSeeder::class,
             GallerySeeder::class,
         ]);
+
+        if ($this->command && app()->isProduction()) {
+            $this->command->newLine();
+            $this->command->info("Администратор: {$admin->email}, лозинка из .env (ADMIN_PASSWORD).");
+            $this->command->line('Налоге професорима отворите у панелу: Корисници.');
+
+            return;
+        }
 
         if ($this->command) {
             $example = User::query()->where('role', UserRole::Profesor)->whereHas('subjects')->orderBy('id')->first();

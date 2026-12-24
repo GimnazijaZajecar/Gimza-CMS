@@ -183,7 +183,12 @@ class SchoolSeeder extends Seeder
     {
         $this->seedClasses();
         $subjects = $this->seedSubjects();
-        $this->seedStaff($subjects);
+
+        // Пробни налози за запослене (сви са истом лозинком) праве се само на рачунару.
+        // На серверу администратор у панелу отвара налоге професорима, са правим имејлом.
+        if (! app()->isProduction()) {
+            $this->seedStaff($subjects);
+        }
     }
 
     /**

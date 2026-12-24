@@ -276,9 +276,10 @@
                         <p>{{ $home['podcast']['text'] }}</p>
                         <div class="episodes">
                             @foreach ($home['podcast']['episodes'] as [$title, $note, $url])
-                                <a href="{{ $url }}" class="episode" target="_blank" rel="noopener">
+                                @php($external = str_starts_with($url, 'http'))
+                                <a href="{{ $url }}" class="episode" @if ($external) target="_blank" rel="noopener" @endif>
                                     <span class="play"><x-site-icon name="play" /></span>
-                                    <span>{{ $title }}<small>{{ $note }}</small><span class="sr-only"> (отвара се у новом прозору)</span></span>
+                                    <span>{{ $title }}<small>{{ $note }}</small>@if ($external)<span class="sr-only"> (отвара се у новом прозору)</span>@endif</span>
                                 </a>
                             @endforeach
                         </div>

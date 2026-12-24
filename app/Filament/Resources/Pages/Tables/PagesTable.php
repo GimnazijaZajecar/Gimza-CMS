@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Pages\Tables;
 
+use App\Filament\Support\ParentFirstOrder;
 use App\Models\Page;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -17,9 +18,8 @@ class PagesTable
     {
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with('parent')->withCount('articles'))
-            ->defaultSort(fn (Builder $query): Builder => $query->orderByRaw(
-                'COALESCE((SELECT p."order" FROM pages AS p WHERE p.id = pages.parent_id), pages."order"), COALESCE(pages.parent_id, pages.id), pages.parent_id IS NOT NULL, pages."order", pages.title'
-            ))
+            // Подстранице стоје одмах испод своје надстранице.
+            ->defaultSort(fn (Builder $query): Builder => ParentFirstOrder::apply($query, ['title']))
             ->emptyStateHeading('Још нема страница')
             ->columns([
                 TextColumn::make('title')

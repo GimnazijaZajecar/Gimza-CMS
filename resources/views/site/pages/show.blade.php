@@ -81,7 +81,8 @@
                         @endif
                     @endforeach
 
-                    @if ($articles->isEmpty() && $children->isNotEmpty())
+                    {{-- Подстранице: кад страница нема текст, или кад нису већ у менију одељка (нпр. одељења испод Распореда часова). --}}
+                    @if ($children->isNotEmpty() && ($articles->isEmpty() || ! $section->is($page)))
                         <ul class="child-pages">
                             @foreach ($children as $child)
                                 <li><a href="{{ $child->path }}">{{ $child->title }}<x-site-icon name="arrow" /></a></li>
