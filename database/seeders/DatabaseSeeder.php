@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -35,27 +36,33 @@ class DatabaseSeeder extends Seeder
 
         static::$password = config('gimza.admin.password') ?: Str::password(12, symbols: false);
 
-        $admin = User::create([
-            'first_name' => 'Администратор',
-            'last_name' => 'сајта',
-            'title' => 'Администратор сајта',
-            'username' => config('gimza.admin.username'),
-            'email' => config('gimza.admin.email'),
-            'password' => static::$password,
-            'role' => UserRole::Admin,
-            'is_active' => true,
-            'email_verified_at' => now(),
-        ]);
+        // Све или ништа: ако веза са базом на серверу пукне усред посла, у бази не остаје
+        // ништа, па се команда само покрене поново.
+        $admin = DB::transaction(function (): User {
+            $admin = User::create([
+                'first_name' => 'Администратор',
+                'last_name' => 'сајта',
+                'title' => 'Администратор сајта',
+                'username' => config('gimza.admin.username'),
+                'email' => config('gimza.admin.email'),
+                'password' => static::$password,
+                'role' => UserRole::Admin,
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]);
 
-        // Сви записи се воде као да их је направио администратор.
-        auth()->setUser($admin);
+            // Сви записи се воде као да их је направио администратор.
+            auth()->setUser($admin);
 
-        $this->call([
-            SchoolSeeder::class,
-            StaffSeeder::class,
-            ContentSeeder::class,
-            GallerySeeder::class,
-        ]);
+            $this->call([
+                SchoolSeeder::class,
+                StaffSeeder::class,
+                ContentSeeder::class,
+                GallerySeeder::class,
+            ]);
+
+            return $admin;
+        });
 
         if ($this->command && app()->isProduction()) {
             $this->command->newLine();

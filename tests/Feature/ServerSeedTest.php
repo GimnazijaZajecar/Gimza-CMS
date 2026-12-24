@@ -54,6 +54,29 @@ class ServerSeedTest extends TestCase
         $this->assertTrue(Page::query()->where('slug', 'vreme-prijema-roditelja')->firstOrFail()->articles()->exists());
     }
 
+    public function test_seeding_on_the_server_is_all_or_nothing(): void
+    {
+        $this->app['env'] = 'production';
+        config(['gimza.admin.password' => 'jaka-lozinka-za-server']);
+
+        // Веза са базом на серверу пукне усред попуњавања, кад су налог и одељења већ уписани.
+        Page::creating(function (): void {
+            throw new RuntimeException('Веза са базом је пукла.');
+        });
+
+        try {
+            $this->artisan('db:seed', ['--force' => true])->run();
+            $this->fail('Seeder је требало да стане.');
+        } catch (RuntimeException $exception) {
+            $this->assertSame('Веза са базом је пукла.', $exception->getMessage());
+        }
+
+        // Ништа није остало уписано, па се команда само покрене поново.
+        $this->assertSame(0, User::count());
+        $this->assertSame(0, SchoolClass::count());
+        $this->assertSame(0, StaffMember::count());
+    }
+
     public function test_seeding_on_the_server_requires_an_admin_password(): void
     {
         $this->app['env'] = 'production';
