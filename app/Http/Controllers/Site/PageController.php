@@ -29,7 +29,7 @@ class PageController extends SiteController
         if ($page === null) {
             $target = OldUrls::resolve($request->getRequestUri());
 
-            abort_if($target === null || $target === '/' || $target === '/'.$slug, 404);
+            abort_if($target === null || $target === '/'.$slug, 404);
 
             return redirect($target, 301);
         }

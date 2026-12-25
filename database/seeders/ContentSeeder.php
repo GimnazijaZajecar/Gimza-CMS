@@ -376,7 +376,7 @@ class ContentSeeder extends Seeder
             ],
             'tekst-raspored-casova' => [
                 'title' => 'Распоред часова',
-                'text' => '<p>Распоред часова објављује се за свако одељење, од I-1 до IV-4.</p><p>Распоред је доступан и на порталу <a href="https://www.rasporednastave.gov.rs/">Распоред наставе</a>.</p>',
+                'text' => '<p>Распоред часова објављује се за свако одељење, од I-1 до IV-4.</p>',
             ],
             'tekst-prijem-roditelja' => [
                 'title' => 'Време пријема родитеља',
@@ -528,7 +528,7 @@ class ContentSeeder extends Seeder
         // Горња трака изнад заглавља.
         $this->seedMenuItems(MenuLocation::Traka, [
             ['есДневник', 'https://moj.esdnevnik.rs/login', null, [], true],
-            ['Распоред наставе', 'https://www.rasporednastave.gov.rs/', null, [], true],
+            ['Распоред часова', null, 'raspored-casova'],
             ['Facebook', 'https://www.facebook.com/gimzajecar', null, [], true],
         ], $pages);
 

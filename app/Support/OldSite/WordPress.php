@@ -137,6 +137,9 @@ class WordPress
     {
         $url = trim($url);
 
+        // Сајт је 2015. био на novi.gimza.edu.rs: исти фајлови су сада на садашњој адреси.
+        $url = (string) preg_replace('~^(?:https?:)?//(?:www\.)?novi\.gimza\.edu\.rs(?=[/?#]|$)~i', $this->baseUrl, $url);
+
         // Jetpack слике преко свог CDN-а: https://i0.wp.com/www.gimza.edu.rs/wp-content/... → оригинал.
         if (preg_match('~^(?:https?:)?//i[0-3]\.wp\.com/([^?#]+)~i', $url, $match)) {
             return (parse_url($this->baseUrl, PHP_URL_SCHEME) ?: 'https').'://'.$match[1];

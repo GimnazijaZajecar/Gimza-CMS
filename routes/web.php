@@ -7,6 +7,7 @@ use App\Http\Controllers\Site\GalleryController;
 use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Site\NewsController;
 use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\SearchEngineController;
 use App\Http\Controllers\Site\StaffController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +40,10 @@ Route::get('/galerija/{slug}', [GalleryController::class, 'show'])->name('galeri
 Route::get('/projekti/{slug}', [ArticleController::class, 'show'])->name('projekti.show');
 
 Route::get('/raspored-provera', ExamScheduleController::class)->name('raspored-provera');
+
+// За претраживаче: robots.txt и мапа сајта.
+Route::get('/robots.txt', [SearchEngineController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [SearchEngineController::class, 'sitemap'])->name('sitemap');
 
 // Све остале адресе: странице из CMS-а (/o-skoli, /upis, /kontakt...).
 Route::fallback(PageController::class);

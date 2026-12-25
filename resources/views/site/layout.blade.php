@@ -17,8 +17,28 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@hasSection('title')@yield('title') – @endif{{ $school['name'] }}</title>
-    <meta name="description" content="@yield('description', $school['name'].', основана '.$school['founded'].'. године. Новости, упис, распореди и документа школе.')">
+    @php
+        // Наслов и опис из странице (већ су безбедно записани), иначе подаци о школи.
+        $pageTitle = trim($__env->yieldContent('title'));
+        $description = trim($__env->yieldContent('description'))
+            ?: ($pageTitle !== '' ? $pageTitle.' – '.e($school['name']) : e($school['name'].', основана '.$school['founded'].'. године. Новости, упис, распореди и документа школе.'));
+        $shareImage = trim($__env->yieldContent('share_image')) ?: e(asset('images/podeli.png'));
+    @endphp
+    <title>{!! $pageTitle !== '' ? $pageTitle.' – ' : '' !!}{{ $school['name'] }}</title>
+    <meta name="description" content="{!! $description !!}">
+    <link rel="canonical" href="{{ url()->current() }}">
+    @unless (\App\Support\SearchEngines::indexable(request()))
+        <meta name="robots" content="noindex, nofollow">
+    @endunless
+    {{-- Преглед кад се линк подели на Facebook-у, Viber-у или WhatsApp-у. --}}
+    <meta property="og:site_name" content="{{ $school['name'] }}">
+    <meta property="og:locale" content="sr_RS">
+    <meta property="og:type" content="@yield('share_type', 'website')">
+    <meta property="og:title" content="{!! $pageTitle !== '' ? $pageTitle : e($school['name']) !!}">
+    <meta property="og:description" content="{!! $description !!}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{!! $shareImage !!}">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0F172A">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/icon-192.png') }}">
@@ -174,7 +194,7 @@
                     <p class="footer-about">{{ $school['about'] }}</p>
                     <h2 class="footer-contact-title" id="kontakt">Контакт</h2>
                     <ul class="contact-list">
-                        <li><x-site-icon name="pin" /><span>{{ $school['address'] }}<br>{{ $school['city'] }}</span></li>
+                        <li><x-site-icon name="pin" /><span>{{ $school['address'] }}<span class="sr-only">, </span><br>{{ $school['city'] }}</span></li>
                         <li><x-site-icon name="phone" /><a href="{{ $phoneHref }}">{{ $school['phone'] }}</a></li>
                         <li><x-site-icon name="mail" /><a href="mailto:{{ $school['email'] }}">{{ $school['email'] }}</a></li>
                     </ul>

@@ -127,6 +127,85 @@ class OldSiteHtmlCleanerTest extends TestCase
         $this->assertSame('<p>Текст</p><p>Рад је овде.</p>', $html);
     }
 
+    public function test_lines_typed_with_enter_keep_their_breaks(): void
+    {
+        // WordPress је редове чувао као Enter у тексту, без ознака за нови ред.
+        $html = $this->cleaner()->clean(
+            '<p>Na 56. Državnom takmičenju naši učenici ostvarili su sjajne rezultate!'."\n\n"
+            .'<strong>Perić Nikola (IV-4) – 3. nagrada</strong>'."\n"
+            .'<strong>Jovanović Milica (III-3) – 3. nagrada</strong>'."\n\n"
+            .'Čestitamo svima!</p>'
+        )->html;
+
+        $this->assertSame(
+            '<p>Na 56. Državnom takmičenju naši učenici ostvarili su sjajne rezultate!</p>'
+            .'<p><strong>Perić Nikola (IV-4) – 3. nagrada</strong><br><strong>Jovanović Milica (III-3) – 3. nagrada</strong></p>'
+            .'<p>Čestitamo svima!</p>',
+            str_replace("\n", '', $html),
+        );
+    }
+
+    public function test_lines_wrapped_in_the_middle_of_a_sentence_are_joined(): void
+    {
+        // Текст налепљен из PDF-а: ред се прелама усред реченице, а списак има свој ред.
+        $html = $this->cleaner()->clean(
+            "<p>У Панчеву је одржано 68. Државно такмичење\nталентованих ученика средњих школа, на којем су учествовале ученице Гимназије: Јана Атанасијевић (I2), Дуња\n"
+            ."Николић (I4).\nРезултати:\n– историја:\no Дуња Николић – прво место,\no Теодора Игњатовић – прво место.</p>"
+        )->html;
+
+        $this->assertSame(
+            '<p>У Панчеву је одржано 68. Државно такмичење талентованих ученика средњих школа, на којем су учествовале ученице Гимназије: Јана Атанасијевић (I2), Дуња Николић (I4).'
+            .'<br>Резултати:<br>– историја:<br>o Дуња Николић – прво место,<br>o Теодора Игњатовић – прво место.</p>',
+            $html,
+        );
+    }
+
+    public function test_stray_spaces_between_blocks_do_not_become_empty_lines(): void
+    {
+        $html = $this->cleaner()->clean("&nbsp;\n<h3><b>Изаберите смер</b></h3>\n&nbsp;\n\n<ul>\n<li>Први</li>\n<li>Други</li>\n</ul>\n&nbsp;")->html;
+
+        $this->assertSame('<h3><b>Изаберите смер</b></h3><ul><li>Први</li><li>Други</li></ul>', str_replace("\n", '', $html));
+    }
+
+    public function test_lists_without_items_become_paragraphs(): void
+    {
+        // На старом сајту је дугме за увлачење правило списак без ставки (песма, ред по ред).
+        $html = $this->cleaner()->clean("<ol>\nНе стој крај мог гроба.</ol>\n<ol>\nЈа тамо нисам.</ol><ul><li>Први</li>Други</ul>")->html;
+
+        $this->assertSame('<p>Не стој крај мог гроба.</p><p>Ја тамо нисам.</p><ul><li>Први</li><li>Други</li></ul>', str_replace("\n", '', $html));
+    }
+
+    public function test_files_from_the_old_novi_address_videos_and_presentations_are_downloaded(): void
+    {
+        $html = $this->cleaner()->clean(
+            '<p><a href="http://www.novi.gimza.edu.rs/wp-content/uploads/2015/04/staraskola.gif"><img src="http://www.novi.gimza.edu.rs/wp-content/uploads/2015/04/staraskola-300x187.gif"></a></p>'
+            .'<p>Снимак: <a href="http://www.gimza.edu.rs/wp-content/uploads/2024/09/Dragana-USA.mp4?_=1">видео</a>, '
+            .'презентација <a href="http://www.gimza.edu.rs/wp-content/uploads/2016/12/Abrazija.pptm">овде</a>.</p>'
+        )->html;
+
+        // Сајт је раније био на novi.gimza.edu.rs: слика се узима са садашње адресе.
+        $this->assertSame('https://www.gimza.edu.rs/wp-content/uploads/2015/04/staraskola.gif', $this->images[0][0]);
+        $this->assertStringContainsString('href="/storage/dokumenta/Dragana-USA.mp4', $html);
+        $this->assertStringContainsString('href="/storage/dokumenta/Abrazija.pptm"', $html);
+        $this->assertStringNotContainsString('gimza.edu.rs', $html);
+    }
+
+    public function test_links_to_old_pages_that_were_not_transferred_keep_only_their_text(): void
+    {
+        $cleaner = $this->cleaner();
+        $html = $cleaner->clean(
+            '<p>Мапа је <a href="http://gimza.edu.rs/Mapa/">овде</a>, а лекција <a href="https://www.gimza.edu.rs/Documents and Settings/Master/Desktop/lekcija">у фајлу</a>. '
+            .'<a href="https://www.gimza.edu.rs/statut-skole/">Статут</a> и <a href="https://www.facebook.com/gimzajecar">Facebook</a>.</p>'
+        )->html;
+
+        $rewritten = $cleaner->rewriteLinks($html, fn (string $url): ?string => str_contains($url, 'statut-skole') ? '/statut-skole' : null);
+
+        $this->assertSame(
+            '<p>Мапа је овде, а лекција у фајлу. <a href="/statut-skole">Статут</a> и <a href="https://www.facebook.com/gimzajecar">Facebook</a>.</p>',
+            $rewritten,
+        );
+    }
+
     public function test_links_to_old_pages_are_rewritten_in_a_second_pass(): void
     {
         $cleaner = $this->cleaner();

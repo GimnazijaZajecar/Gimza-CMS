@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\File;
 use App\Models\Import;
 use App\Models\Page;
+use App\Support\Slug;
 use Illuminate\Support\Str;
 
 /**
@@ -15,6 +16,16 @@ use Illuminate\Support\Str;
  */
 class OldUrls
 {
+    /** Странице старог сајта које нови сајт прави сам (не преносе се): где су сада. */
+    public const SITE_PATHS = [
+        'naslovna' => '/',
+        'kolektiv' => '/kolektiv',
+        'galerija' => '/galerija',
+        'galerija3' => '/galerija',
+        'raspored-pismenih-i-kontrolnih-vezbi' => '/raspored-provera',
+        'raspored' => '/raspored-casova',
+    ];
+
     /**
      * Део адресе (као parse_url), и кад у адреси има ћирилице.
      *
@@ -84,7 +95,7 @@ class OldUrls
                 ->first();
         }
 
-        return $import ? static::urlOf($import) : null;
+        return $import ? static::urlOf($import) : (static::SITE_PATHS[Slug::make($last)] ?? null);
     }
 
     /**
@@ -99,7 +110,7 @@ class OldUrls
     {
         $model = $import->importable;
 
-        if ($import->source === Import::FILE) {
+        if ($import->source === Import::FILE && ! $model instanceof Page) {
             $path = $model instanceof File ? $model->path : $import->path;
 
             return $path ? '/storage/'.$path : null;

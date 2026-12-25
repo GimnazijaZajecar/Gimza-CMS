@@ -65,7 +65,7 @@
                                 @endif
 
                                 <div class="prose">
-                                    {!! str($text->description)->sanitizeHtml() !!}
+                                    {!! \App\Support\SiteHtml::content($text->description) !!}
                                 </div>
 
                                 @if ($text->files->isNotEmpty())

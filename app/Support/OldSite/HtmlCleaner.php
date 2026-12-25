@@ -23,7 +23,12 @@ class HtmlCleaner
 {
     public const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'];
 
-    public const DOCUMENT_EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'pps', 'ppsx', 'odt', 'ods', 'odp', 'rtf', 'txt', 'csv', 'zip', 'rar'];
+    public const DOCUMENT_EXTENSIONS = [
+        'pdf', 'doc', 'docx', 'docm', 'dot', 'dotx', 'xls', 'xlsx', 'xlsm', 'ppt', 'pptx', 'pptm', 'pps', 'ppsx', 'pot', 'potx',
+        'odt', 'ods', 'odp', 'odg', 'rtf', 'txt', 'csv', 'zip', 'rar', '7z',
+        // Снимци са старог сајта (WordPress их је приказивао у свом плејеру).
+        'mp4', 'm4v', 'mov', 'webm', 'mp3', 'm4a', 'wav', 'ogg',
+    ];
 
     /**
      * Реклама за коцкање коју је нападач убацио на стари сајт, на више језика
@@ -48,6 +53,12 @@ class HtmlCleaner
 
     /** Блокови у тексту; све између њих иде у пасус. */
     protected const BLOCKS = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'blockquote', 'table', 'hr', 'pre'];
+
+    /** Елементи у реду текста: Enter у њима је прелом у самом тексту. */
+    protected const INLINE = ['a', 'abbr', 'acronym', 'b', 'bdi', 'bdo', 'big', 'cite', 'code', 'del', 'dfn', 'em', 'font', 'i', 'ins', 'kbd', 'label', 'mark', 'nobr', 'q', 's', 'samp', 'small', 'span', 'strike', 'strong', 'sub', 'sup', 'time', 'tt', 'u', 'var'];
+
+    /** Где размаци између деце нису текст (списак, табела). */
+    protected const STRUCTURE = ['ul', 'ol', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'colgroup', 'dl', 'menu', 'pre'];
 
     /** Где документ може да буде „сам у реду“ (у ћелији табеле линк остаје). */
     protected const DOCUMENT_BLOCKS = 'p, li, div, h1, h2, h3, h4, h5, h6, blockquote, center, section, article';
@@ -80,12 +91,16 @@ class HtmlCleaner
 
         $this->removeJunk($body);
         $this->replaceFrames($document, $body);
+        $this->convertLineBreaks($body);
         $coverSources = $this->takeCover($body, $takeCover, $coverUrl);
         $this->handleImages($body);
         $this->handleLinks($body);
         $this->renameElements($document, $body);
         $this->unwrap($body, self::UNWRAP);
         $this->stripAttributes($body);
+        $this->fixLists($document, $body);
+        $this->wrapInlineRuns($document, $body);
+        $this->splitParagraphs($document, $body);
         $this->separateImages($document, $body);
         $this->removeEmpty($body);
         $this->trimBreaks($body);
@@ -95,6 +110,8 @@ class HtmlCleaner
 
     /**
      * Други пролаз, кад је све пренето: линкови на старе вести и странице воде на нове.
+     * Линк на стари сајт за који нема пренетог садржаја остаје само текст, јер би водио
+     * на непостојећу страницу кад нови сајт пређе на gimza.edu.rs.
      * Враћа нов текст, или null ако ниједан линк није промењен.
      *
      * @param  Closure(string): ?string  $resolve
@@ -120,6 +137,9 @@ class HtmlCleaner
 
             if ($new !== null && $new !== $url) {
                 $element->setAttribute($attribute, $new);
+                $changed = true;
+            } elseif ($new === null && $element->localName === 'a') {
+                $this->unwrapElement($element);
                 $changed = true;
             }
         }
@@ -587,8 +607,6 @@ class HtmlCleaner
      */
     protected function separateImages(HTMLDocument $document, Element $body): void
     {
-        $this->wrapInlineRuns($document, $body);
-
         foreach ($this->select($body, 'p') as $paragraph) {
             if ($paragraph->querySelector('img') === null) {
                 continue;
@@ -649,6 +667,221 @@ class HtmlCleaner
         }
     }
 
+    /**
+     * WordPress је нови ред чувао као Enter у тексту, а на сајту га претварао у прелом.
+     * Овде прелом постаје права ознака: празан ред је нови пасус (два <br>, деле се
+     * касније), а Enter прелом у пасусу. Ред прекинут усред реченице (текст налепљен из
+     * PDF-а или Word-а) спаја се у један ред. Размаци између блокова се не дирају.
+     */
+    protected function convertLineBreaks(Element $body): void
+    {
+        foreach ([$body, ...$this->select($body, '*')] as $container) {
+            $name = $container->localName;
+
+            if ($container !== $body && (in_array($name, [...self::INLINE, ...self::STRUCTURE, 'br', 'img'], true) || $container->closest('pre') !== null)) {
+                continue;
+            }
+
+            $this->convertBreaksIn($container);
+        }
+    }
+
+    protected function convertBreaksIn(Element $container): void
+    {
+        [$flat, $texts] = $this->inlineText($container);
+
+        if (! str_contains($flat, "\n")) {
+            return;
+        }
+
+        foreach ($texts as [$start, $text]) {
+            $data = $text->data;
+
+            if (! str_contains($data, "\n") || ! preg_match_all('/[ \t\x{00A0}]*\n[ \t\x{00A0}\n]*/u', $data, $matches, PREG_OFFSET_CAPTURE)) {
+                continue;
+            }
+
+            $items = [];
+            $last = 0;
+
+            foreach ($matches[0] as [$run, $offset]) {
+                $items[] = substr($data, $last, $offset - $last);
+                $last = $offset + strlen($run);
+                $kind = $this->breakKind(substr($flat, 0, $start + $offset), substr($flat, $start + $last), substr_count($run, "\n"));
+
+                $items[] = match ($kind) {
+                    'keep' => $run,
+                    'space' => ' ',
+                    'br' => $text->ownerDocument->createElement('br'),
+                    default => [$text->ownerDocument->createElement('br'), $text->ownerDocument->createElement('br')],
+                };
+            }
+
+            $items[] = substr($data, $last);
+            $nodes = array_values(array_filter(array_merge(...array_map(fn ($item): array => is_array($item) ? $item : [$item], $items)), fn ($item): bool => $item !== ''));
+
+            $nodes === [] ? $text->remove() : $text->replaceWith(...$nodes);
+        }
+    }
+
+    /**
+     * Текст реда у блоку: <br> је \x01, блок унутар њега \x02, слика \x03.
+     *
+     * @return array{0: string, 1: array<int, array{0: int, 1: Text}>}
+     */
+    protected function inlineText(Element $container): array
+    {
+        $flat = '';
+        $texts = [];
+
+        $walk = function (Node $parent) use (&$walk, &$flat, &$texts): void {
+            foreach (iterator_to_array($parent->childNodes) as $child) {
+                if ($child instanceof Text) {
+                    $texts[] = [strlen($flat), $child];
+                    $flat .= $child->data;
+                } elseif ($child instanceof Element) {
+                    match (true) {
+                        $child->localName === 'br' => $flat .= "\x01",
+                        $child->localName === 'img' => $flat .= "\x03",
+                        in_array($child->localName, self::INLINE, true) => $walk($child),
+                        default => $flat .= "\x02",
+                    };
+                }
+            }
+        };
+
+        $walk($container);
+
+        return [$flat, $texts];
+    }
+
+    /**
+     * Шта је Enter у тексту: keep (размак уз почетак или крај реда), paragraph (празан ред),
+     * br (нови ред: после реченице, двотачке, испред ставке списка или у кратком реду)
+     * или space (ред прекинут усред реченице).
+     */
+    protected function breakKind(string $before, string $after, int $newlines): string
+    {
+        $lines = preg_split('/[\x01\x02\n]/', $before);
+        $previous = $this->trimText((string) end($lines));
+        $next = $this->trimText((string) (preg_split('/[\x01\x02\n]/', $after)[0] ?? ''));
+
+        return match (true) {
+            $previous === '' || $next === '' => 'keep',
+            $newlines >= 2 => 'paragraph',
+            in_array(mb_substr($previous, -1), ['.', '!', '?', ':', ';', '…'], true) => 'br',
+            (bool) preg_match('/^(?:[–—\-•·▪►*]|[oо])\s/u', $next) => 'br',
+            (bool) preg_match('/^\p{Ll}/u', $next) => 'space',
+            (bool) preg_match('/^\d{1,2}[.)]\s/u', $next) && in_array(mb_substr($previous, -1), [',', ')'], true) => 'br',
+            mb_strlen($previous) >= 60 => 'space',
+            default => 'br',
+        };
+    }
+
+    protected function trimText(string $text): string
+    {
+        return (string) preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', $text);
+    }
+
+    /**
+     * Списак без ставки (дугме за увлачење на старом сајту) постаје пасус, а текст
+     * између ставки свог списка постаје ставка.
+     */
+    protected function fixLists(HTMLDocument $document, Element $body): void
+    {
+        foreach (array_reverse($this->select($body, 'ul, ol')) as $list) {
+            $children = iterator_to_array($list->childNodes);
+            $items = array_filter($children, fn (Node $node): bool => $node instanceof Element && $node->localName === 'li');
+
+            if ($items === []) {
+                $hasBlocks = array_filter($children, fn (Node $node): bool => $node instanceof Element && in_array($node->localName, self::BLOCKS, true)) !== [];
+
+                if ($hasBlocks || $children === []) {
+                    $this->unwrapElement($list);
+                } else {
+                    $paragraph = $document->createElement('p');
+                    $paragraph->append(...$children);
+                    $list->replaceWith($paragraph);
+                }
+
+                continue;
+            }
+
+            $run = [];
+
+            foreach ([...$children, null] as $node) {
+                if ($node === null || ($node instanceof Element && $node->localName === 'li')) {
+                    if (array_filter($run, fn (Node $part): bool => ! $this->isBreakOrSpace($part)) !== []) {
+                        $item = $document->createElement('li');
+                        $run[0]->before($item);
+                        $item->append(...$run);
+                    }
+
+                    $run = [];
+
+                    continue;
+                }
+
+                $run[] = $node;
+            }
+        }
+    }
+
+    /**
+     * Пасус са празним редом (два <br> заредом) постаје два пасуса.
+     */
+    protected function splitParagraphs(HTMLDocument $document, Element $body): void
+    {
+        foreach ($this->select($body, 'p') as $paragraph) {
+            $children = iterator_to_array($paragraph->childNodes);
+            $groups = [[]];
+            $count = count($children);
+
+            for ($i = 0; $i < $count; $i++) {
+                $node = $children[$i];
+
+                if ($node instanceof Element && $node->localName === 'br') {
+                    $j = $i + 1;
+
+                    while ($j < $count && $children[$j] instanceof Text && $this->isBlank($children[$j]->data)) {
+                        $j++;
+                    }
+
+                    if ($j < $count && $children[$j] instanceof Element && $children[$j]->localName === 'br') {
+                        while ($j < $count && $this->isBreakOrSpace($children[$j])) {
+                            $j++;
+                        }
+
+                        $groups[] = [];
+                        $i = $j - 1;
+
+                        continue;
+                    }
+                }
+
+                $groups[array_key_last($groups)][] = $node;
+            }
+
+            if (count($groups) < 2) {
+                continue;
+            }
+
+            $paragraphs = [];
+
+            foreach ($groups as $group) {
+                if (array_filter($group, fn (Node $node): bool => ! $this->isBreakOrSpace($node)) === []) {
+                    continue;
+                }
+
+                $new = $document->createElement('p');
+                $new->append(...$group);
+                $paragraphs[] = $new;
+            }
+
+            $paragraphs === [] ? $paragraph->remove() : $paragraph->replaceWith(...$paragraphs);
+        }
+    }
+
     protected function wrapInlineRuns(HTMLDocument $document, Element $body): void
     {
         $run = [];
@@ -676,9 +909,7 @@ class HtmlCleaner
 
         if ($content === []) {
             foreach ($nodes as $node) {
-                if ($node instanceof Element) {
-                    $node->remove();
-                }
+                $node->remove();
             }
 
             return;

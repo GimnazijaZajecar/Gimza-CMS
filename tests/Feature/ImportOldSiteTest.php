@@ -225,6 +225,11 @@ class ImportOldSiteTest extends TestCase
         $this->get('/wp-content/uploads/2026/02/Statut-2026.pdf')->assertRedirect('/storage/dokumenta/2026/02/statut-2026.pdf');
         $this->get('/novosti/2017/06/rezultati-dsd-ispita/')->assertRedirect('/vesti/rezultati-dsd-ispita');
         $this->get('/nepostojeca-stara-adresa/')->assertNotFound();
+
+        // Странице које нови сајт прави сам (колектив, галерија, насловна), и ћирилицом.
+        $this->get('/%D0%BA%D0%BE%D0%BB%D0%B5%D0%BA%D1%82%D0%B8%D0%B2/')->assertRedirect('/kolektiv')->assertStatus(301);
+        $this->get('/naslovna/')->assertRedirect('/')->assertStatus(301);
+        $this->get('/galerija3/')->assertRedirect('/galerija');
     }
 
     public function test_running_the_import_again_does_not_create_duplicates(): void

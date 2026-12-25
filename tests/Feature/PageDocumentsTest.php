@@ -6,6 +6,7 @@ use App\Enums\ArticleStatus;
 use App\Enums\ArticleType;
 use App\Models\Article;
 use App\Models\File;
+use App\Models\Import;
 use App\Models\Page;
 use App\Models\PageArticle;
 use Illuminate\Filesystem\Filesystem;
@@ -89,6 +90,36 @@ class PageDocumentsTest extends TestCase
         $this->get('/pravilnici-i-poslovnici-skole')->assertOk()
             ->assertSeeInOrder(['Правилници', 'Правилник о безбедности и здрављу на раду (2024)', 'Правилник о испитима (2024)', 'Пословници', 'Пословник о раду Савета родитеља (2024)'])
             ->assertDontSee('Стари правилник');
+    }
+
+    public function test_old_documents_still_used_elsewhere_are_kept(): void
+    {
+        [, $statute] = $this->pages();
+
+        // Стари статут је на страници, а води на њега и вест о новом статуту.
+        $old = Article::query()->create(['title' => 'Статут школе', 'description' => '<p>Статут</p>', 'type' => ArticleType::Tekst, 'status' => ArticleStatus::Objavljeno]);
+        Storage::disk('public')->put('dokumenta/2026/02/statut-2025.doc', 'стари статут');
+        Storage::disk('public')->put('dokumenta/2026/02/samo-stranica.doc', 'само на страници');
+        File::query()->create(['article_id' => $old->id, 'title' => 'Статут', 'path' => 'dokumenta/2026/02/statut-2025.doc', 'is_active' => true]);
+        File::query()->create(['article_id' => $old->id, 'title' => 'Само страница', 'path' => 'dokumenta/2026/02/samo-stranica.doc', 'is_active' => true]);
+        PageArticle::query()->create(['page_id' => $statute->id, 'article_id' => $old->id, 'order' => 0]);
+
+        $news = Article::query()->create(['title' => 'СТАТУТ ШКОЛЕ', 'description' => '<p>Нови статут је <a href="/storage/dokumenta/2026/02/statut-2025.doc">овде</a>.</p>', 'type' => ArticleType::Vest, 'status' => ArticleStatus::Objavljeno]);
+        File::query()->create(['article_id' => $news->id, 'title' => 'Статут', 'path' => 'dokumenta/2026/02/statut-2025.doc', 'is_active' => true]);
+
+        // Стара адреса документа са старог сајта.
+        $import = Import::query()->create(['source' => Import::FILE, 'source_key' => 'samo-stranica', 'path' => 'dokumenta/2026/02/samo-stranica.doc', 'source_path' => 'wp-content/uploads/2026/02/samo-stranica.doc']);
+
+        $this->artisan('gimza:dokumenta', ['folder' => $this->folder])->assertSuccessful();
+
+        // Вест и даље води на свој документ; документ само са странице је обрисан.
+        Storage::disk('public')->assertExists('dokumenta/2026/02/statut-2025.doc');
+        Storage::disk('public')->assertMissing('dokumenta/2026/02/samo-stranica.doc');
+        $this->get('/vesti/'.$news->slug)->assertOk()->assertSee('statut-2025.doc');
+
+        // Стара адреса обрисаног документа води на страницу са новим документима.
+        $this->assertTrue($import->fresh()->importable->is($statute));
+        $this->get('/wp-content/uploads/2026/02/samo-stranica.doc')->assertRedirect('/statut-skole');
     }
 
     public function test_running_again_refreshes_the_page_without_duplicates(): void

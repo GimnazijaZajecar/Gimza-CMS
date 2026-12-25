@@ -6,7 +6,13 @@
 
 @use('App\Support\Srpski')
 
-@section('title', 'Новости')
+@php
+    // Наслов картице: категорија, таг и страна, да се стране списка разликују у претрази.
+    $titleParts = array_filter([$subcategory?->name ?? $category?->name, $tag?->name, $search !== '' ? '„'.$search.'“' : null]);
+    $pageTitle = 'Новости'.($titleParts ? ': '.implode(', ', $titleParts) : '').($articles->currentPage() > 1 ? ($titleParts ? ', ' : ': ').'страна '.$articles->currentPage() : '');
+@endphp
+
+@section('title', $pageTitle)
 
 @php
     $typeLabels = ['vest' => 'Вести', 'uspeh' => 'Успеси'];

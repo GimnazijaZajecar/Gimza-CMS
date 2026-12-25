@@ -7,6 +7,7 @@ use App\Enums\ArticleType;
 use App\Models\Article;
 use App\Models\File;
 use App\Models\Import;
+use App\Models\MenuItem;
 use App\Models\Page;
 use App\Models\PageArticle;
 use Illuminate\Support\Facades\DB;
@@ -104,12 +105,32 @@ class PageDocuments
             }
         });
 
-        // Фајлови старих докумената се бришу тек кад је све уписано.
+        // Фајлови старих докумената се бришу тек кад је све уписано, и само ако их не користи
+        // нешто друго (нпр. вест о новом статуту води на исти фајл). Стара адреса обрисаног
+        // документа са старог сајта води на ову страницу.
         foreach (array_diff($oldFiles, $newFiles) as $path) {
+            if (static::isUsed($path)) {
+                continue;
+            }
+
             Storage::disk('public')->delete($path);
+
+            Import::query()->where('source', Import::FILE)->where('path', $path)
+                ->update(['importable_type' => $page->getMorphClass(), 'importable_id' => $page->id]);
         }
 
         return ['sections' => count($sections), 'documents' => $documents];
+    }
+
+    /**
+     * Да ли фајл користи неки документ, насловна слика, текст или ставка менија.
+     */
+    public static function isUsed(string $path): bool
+    {
+        return File::query()->where('path', $path)->exists()
+            || Article::query()->where('image', $path)->exists()
+            || Article::query()->where('description', 'like', '%/storage/'.$path.'%')->exists()
+            || MenuItem::query()->where('url', 'like', '%/storage/'.$path.'%')->exists();
     }
 
     /**

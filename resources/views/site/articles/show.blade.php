@@ -9,6 +9,10 @@
 
 @section('title', $article->title)
 @section('description', $article->excerpt)
+@section('share_type', 'article')
+@if ($article->image_url)
+    @section('share_image', $article->image_url)
+@endif
 
 @php
     // Одељак сајта коме чланак припада (за путању на врху странице).
@@ -94,7 +98,7 @@
                 @endif
 
                 <div class="prose">
-                    {!! str($article->description)->sanitizeHtml() !!}
+                    {!! \App\Support\SiteHtml::content($article->description) !!}
                 </div>
 
                 @if ($article->type === ArticleType::Projekat && $article->external_url)
