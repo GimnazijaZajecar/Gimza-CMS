@@ -35,7 +35,7 @@
                 {{-- Издвојени чланци (поље „Издвојено на почетној страни“), без аутоматског листања. --}}
                 <div @class(['banner', 'is-single' => $featured->count() === 1]) role="region" aria-roledescription="карусел" aria-label="Издвојено" data-banner>
                     @foreach ($featured as $article)
-                        <article @class(['slide', 'active' => $loop->first]) id="izdvojeno-{{ $loop->iteration }}" @if ($featured->count() > 1) role="tabpanel" aria-label="{{ $loop->iteration }} од {{ $featured->count() }}" @endif>
+                        <div @class(['slide', 'active' => $loop->first]) id="izdvojeno-{{ $loop->iteration }}" @if ($featured->count() > 1) role="tabpanel" aria-label="{{ $loop->iteration }} од {{ $featured->count() }}" @endif>
                             <div class="slide-media">
                                 @if ($article->image_url)
                                     <img src="{{ $article->image_url }}" alt="" @unless ($loop->first) loading="lazy" @endunless>
@@ -50,7 +50,7 @@
                                 <p>{{ $article->excerpt }}</p>
                             @endif
                             <a href="{{ $article->url }}" class="slide-link"><span class="sr-only">Прочитај: {{ $article->title }}</span></a>
-                        </article>
+                        </div>
                     @endforeach
 
                     @if ($featured->count() > 1)

@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ArticleStatus;
+use App\Enums\ArticleType;
 use App\Enums\ExamType;
 use App\Filament\Resources\Exams\Pages\ListExams;
+use App\Filament\Resources\Files\Pages\CreateFile;
 use App\Filament\Resources\Galleries\Schemas\GalleryForm;
+use App\Models\Article;
 use App\Models\Exam;
 use App\Models\File;
 use App\Models\Gallery;
@@ -137,5 +141,28 @@ class FilesAndImagesTest extends TestCase
             ->assertFileDownloaded('raspored-provera-'.now()->format('Y-m-d').'.xlsx');
 
         Storage::disk('public')->assertExists(ExamScheduleExport::PUBLISHED_PATH);
+    }
+
+    public function test_documents_are_stored_only_with_document_extensions(): void
+    {
+        // Фајл који личи на PDF, а назван је .aspx, .html или .svg: на серверу (IIS) би се
+        // .aspx извршио, а .html и .svg би се отворили као страница сајта.
+        $article = Article::query()->create(['title' => 'Правилник', 'description' => '<p>Текст</p>', 'type' => ArticleType::Vest, 'status' => ArticleStatus::Objavljeno]);
+        $upload = fn (string $name, string $type): array => [
+            'title' => $name,
+            'article_id' => $article->id,
+            'path' => UploadedFile::fake()->create($name, 1, $type),
+        ];
+
+        foreach (['proba.aspx', 'proba.html', 'proba.svg', 'Plan rada.docx'] as $name) {
+            $type = str_ends_with($name, '.docx') ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : 'application/pdf';
+
+            Livewire::test(CreateFile::class)->fillForm($upload($name, $type))->call('create')->assertHasNoFormErrors();
+        }
+
+        $paths = File::query()->orderBy('id')->pluck('path')->all();
+
+        $this->assertSame(['pdf', 'pdf', 'pdf', 'docx'], array_map(fn (string $path): string => pathinfo($path, PATHINFO_EXTENSION), $paths));
+        $this->assertSame('Plan rada.docx', File::query()->latest('id')->value('file_name'));
     }
 }

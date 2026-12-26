@@ -10,6 +10,10 @@ use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Symfony\Component\Mime\MimeTypes;
 
 class FileForm
 {
@@ -32,6 +36,9 @@ class FileForm
         'text/csv',
     ];
 
+    /** Наставци под којима се документ чува; остали се одређују по садржају фајла. */
+    public const EXTENSIONS = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'pps', 'ppsx', 'odt', 'ods', 'odp', 'zip', 'txt', 'csv'];
+
     /**
      * Поље за фајл (и у овом формулару и у делу „Документа“ у формулару чланка).
      */
@@ -43,12 +50,31 @@ class FileForm
             ->directory('dokumenta')
             ->visibility('public')
             ->storeFileNamesIn('file_name')
+            ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => Str::ulid().'.'.self::storedExtension($file))
             ->acceptedFileTypes(self::ACCEPTED_TYPES)
             ->maxSize(20 * 1024)
             ->downloadable()
             ->openable()
             ->required()
             ->helperText('PDF, Word, Excel, PowerPoint, OpenDocument, TXT, CSV или ZIP до 20 MB. Врста фајла се препознаје по екстензији.');
+    }
+
+    /**
+     * Наставак сачуваног фајла. Провера врсте гледа садржај, па фајл који личи на PDF
+     * може да стигне као .aspx, .html или .svg: на серверу би се извршио или отворио
+     * као страница сајта. Зато остаје само наставак документа, иначе онај по садржају.
+     */
+    public static function storedExtension(UploadedFile $file): string
+    {
+        $extension = Str::lower($file->getClientOriginalExtension());
+
+        if (in_array($extension, self::EXTENSIONS, true)) {
+            return $extension;
+        }
+
+        $guessed = MimeTypes::getDefault()->getExtensions((string) $file->getMimeType())[0] ?? null;
+
+        return in_array($guessed, self::EXTENSIONS, true) ? $guessed : 'bin';
     }
 
     public static function configure(Schema $schema): Schema

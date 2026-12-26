@@ -160,4 +160,33 @@ class SiteSeoTest extends TestCase
         $this->assertNull($item->url);
         $this->assertFalse($item->is_external);
     }
+
+    public function test_pages_follow_the_accessibility_rules_found_in_testing(): void
+    {
+        // Сачувана слика без описа (alt="") и линк око ње, као у пренетим вестима.
+        $article = $this->article(['is_featured' => true, 'description' => '<p><a href="/storage/clanci/tekst/a.webp"><img src="/storage/clanci/tekst/a.webp" alt=""></a></p>']);
+        $this->article(['title' => 'Друга издвојена вест', 'is_featured' => true]);
+        $html = $this->get('/vesti/'.$article->slug)->assertOk()->getContent();
+
+        preg_match('~<a href="/storage/clanci/tekst/a.webp"[^>]*>(<img[^>]*>)</a>~', $html, $link);
+        $this->assertSame(1, substr_count($link[1], 'alt'), 'слика има само један alt');
+        $this->assertStringContainsString('aria-label="Погледајте слику у пуној величини"', $link[0]);
+
+        // Трака са адресом је у делу странице који има назив.
+        $this->assertMatchesRegularExpression('~<aside class="utility" aria-label="[^"]+">~', $html);
+
+        // Прва страна вести: дугме „Претходна“ је искључено и то се зна.
+        foreach (range(1, 13) as $i) {
+            $this->article(['title' => 'Вест '.$i]);
+        }
+        $this->get('/vesti')->assertOk()->assertSee('pagination-step is-disabled" aria-disabled="true"', false);
+
+        // Издвојене вести на почетној: слајд није <article> са улогом панела.
+        $this->get('/')->assertOk()->assertDontSee('<article class="slide', false)->assertSee('role="tabpanel"', false);
+
+        // Мени одељка има свој назив, различит од колоне у подножју са истим насловом.
+        $about = Page::create(['title' => 'О школи', 'is_active' => true]);
+        Page::create(['title' => 'Историја Гимназије', 'parent_id' => $about->id, 'is_active' => true]);
+        $this->get('/o-skoli')->assertOk()->assertSee('aria-label="Странице у одељку „О школи“"', false);
+    }
 }

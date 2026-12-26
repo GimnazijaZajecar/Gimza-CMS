@@ -80,6 +80,11 @@ class ExamForm
                             ->closeOnDateSelection()
                             ->minDate(fn (?Exam $record): Carbon => $record?->date?->isPast() ? $record->date : today())
                             ->maxDate(fn (): Carbon => today()->addYear())
+                            // Уместо „мора бити после 2026-12-25 00:00:00“.
+                            ->validationMessages([
+                                'after_or_equal' => 'Провера не може да се закаже за дан који је прошао.',
+                                'before_or_equal' => 'Провера може да се закаже највише годину дана унапред.',
+                            ])
                             ->disabledDates(fn (Get $get, ?Exam $record): array => ExamSchedule::unavailableDates(
                                 filled($get('school_class_id')) ? (int) $get('school_class_id') : null,
                                 today(),

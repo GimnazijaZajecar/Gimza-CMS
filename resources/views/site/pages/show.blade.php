@@ -40,7 +40,7 @@
         <div class="wrap">
             <div @class(['page-layout', 'has-section-nav' => $sectionPages->isNotEmpty()])>
                 @if ($sectionPages->isNotEmpty())
-                    <nav class="section-nav" aria-label="{{ $section->title }}">
+                    <nav class="section-nav" aria-label="Странице у одељку „{{ $section->title }}“">
                         <a class="section-nav-title" href="{{ $section->path }}" @if ($section->is($page)) aria-current="page" @endif>{{ $section->title }}</a>
                         <ul>
                             @foreach ($sectionPages as $item)

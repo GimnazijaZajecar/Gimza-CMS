@@ -6,6 +6,7 @@ use App\Enums\ExamType;
 use App\Filament\Resources\Articles\ArticleResource;
 use App\Filament\Resources\Categories\CategoryResource;
 use App\Filament\Resources\Exams\ExamResource;
+use App\Filament\Resources\Exams\Pages\ListExams;
 use App\Filament\Resources\Files\FileResource;
 use App\Filament\Resources\Galleries\GalleryResource;
 use App\Filament\Resources\MenuItems\MenuItemResource;
@@ -21,6 +22,7 @@ use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class PanelAccessTest extends TestCase
@@ -90,5 +92,44 @@ class PanelAccessTest extends TestCase
 
         $this->actingAs($other)->get(ExamResource::getUrl('edit', ['record' => $exam]))->assertForbidden();
         $this->actingAs($owner)->get(ExamResource::getUrl('edit', ['record' => $exam]))->assertOk();
+    }
+
+    public function test_professor_cannot_delete_other_exams_by_selecting_them_in_the_list(): void
+    {
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $class = SchoolClass::create(['grade' => 1, 'section' => 1]);
+        $subject = Subject::create(['name' => 'Физика']);
+        $exam = fn (User $user, Carbon $date): Exam => Exam::create([
+            'school_class_id' => $class->id,
+            'subject_id' => $subject->id,
+            'user_id' => $user->id,
+            'type' => ExamType::Kontrolni,
+            'date' => $date,
+        ]);
+        $own = $exam($owner, today()->next(Carbon::TUESDAY));
+        $foreign = $exam($other, today()->next(Carbon::WEDNESDAY));
+
+        $this->actingAs($owner);
+        Livewire::test(ListExams::class)->callTableBulkAction('delete', [$own, $foreign]);
+
+        $this->assertModelMissing($own);
+        $this->assertModelExists($foreign);
+    }
+
+    public function test_admin_can_delete_any_exams_by_selecting_them_in_the_list(): void
+    {
+        $exam = Exam::create([
+            'school_class_id' => SchoolClass::create(['grade' => 1, 'section' => 1])->id,
+            'subject_id' => Subject::create(['name' => 'Физика'])->id,
+            'user_id' => User::factory()->create()->id,
+            'type' => ExamType::Kontrolni,
+            'date' => today()->next(Carbon::TUESDAY),
+        ]);
+
+        $this->actingAs(User::factory()->admin()->create());
+        Livewire::test(ListExams::class)->callTableBulkAction('delete', [$exam]);
+
+        $this->assertModelMissing($exam);
     }
 }

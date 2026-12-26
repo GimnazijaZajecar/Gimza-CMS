@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\ExamType;
+use App\Filament\Resources\Exams\Pages\CreateExam;
 use App\Models\Exam;
 use App\Models\SchoolClass;
 use App\Models\Subject;
@@ -11,6 +12,7 @@ use App\Support\ExamSchedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -120,5 +122,29 @@ class ExamScheduleTest extends TestCase
 
         $this->assertNotContains($this->monday->copy()->addWeek()->format('Y-m-d'), $dates);
         $this->assertContains($this->monday->copy()->addWeek()->addDays(5)->format('Y-m-d'), $dates);
+    }
+
+    public function test_dates_outside_the_allowed_range_get_a_clear_message(): void
+    {
+        $this->actingAs($this->professor);
+
+        $schedule = fn (Carbon $date) => Livewire::test(CreateExam::class)
+            ->fillForm([
+                'school_class_id' => $this->class->id,
+                'subject_id' => $this->subject->id,
+                'date' => $date->format('Y-m-d'),
+            ])
+            ->call('create');
+
+        // Порука за наставника, а не техничка („мора бити после 2026-12-25 00:00:00“).
+        $schedule(today()->subDay())
+            ->assertHasFormErrors(['date'])
+            ->assertSee('Провера не може да се закаже за дан који је прошао.')
+            ->assertDontSee('мора бити датум');
+
+        $schedule(today()->addYear()->next(Carbon::MONDAY))
+            ->assertHasFormErrors(['date'])
+            ->assertSee('Провера може да се закаже највише годину дана унапред.')
+            ->assertDontSee('мора бити датум');
     }
 }

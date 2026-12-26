@@ -175,6 +175,91 @@ class OldSiteHtmlCleanerTest extends TestCase
         $this->assertSame('<p>Не стој крај мог гроба.</p><p>Ја тамо нисам.</p><ul><li>Први</li><li>Други</li></ul>', str_replace("\n", '', $html));
     }
 
+    public function test_text_in_separate_blocks_stays_in_separate_paragraphs(): void
+    {
+        // Текст налепљен са Facebook-а: сваки пасус је свој <div>, без <p>.
+        $html = $this->cleaner()->clean(
+            '<div class="xdj266r">'."\r\n".'<div dir="auto">31.8. 2026. одржана је додела признања.</div>'."\r\n".'</div>'."\r\n"
+            .'<div class="x14z9mp">'."\r\n".'<div dir="auto">'."\r\n\r\n".'Научни клуб Зајечар добио је захвалницу.'."\r\n"
+            .'<div class="x1i10hfl" role="button"></div>'."\r\n".'</div>'."\r\n".'</div>'
+            .'<div>Први ред</div><div>Други ред</div>'
+            .'<dl><dt>Појам</dt><dd>Објашњење</dd></dl>'
+        )->html;
+
+        $this->assertSame(
+            '<p>31.8. 2026. одржана је додела признања.</p><p>Научни клуб Зајечар добио је захвалницу.</p>'
+            .'<p>Први ред</p><p>Други ред</p><p>Појам</p><p>Објашњење</p>',
+            str_replace("\n", '', $html),
+        );
+    }
+
+    public function test_gallery_images_each_in_its_own_block_stay_together(): void
+    {
+        // Галерија из WordPress-а: свака слика је свој <figure>, а на сајту су све у једној мрежи.
+        $html = $this->cleaner()->clean(
+            '<p>Фотографије са такмичења:</p>'
+            .'<div id="gallery-1" class="gallery"><figure class="gallery-item"><div class="gallery-icon landscape">'
+            .'<a href="https://www.gimza.edu.rs/wp-content/uploads/2019/05/a.jpg"><img src="https://www.gimza.edu.rs/wp-content/uploads/2019/05/a-150x150.jpg"></a>'
+            .'</div></figure>'."\n".'<figure class="gallery-item"><div class="gallery-icon landscape">'
+            .'<a href="https://www.gimza.edu.rs/wp-content/uploads/2019/05/b.jpg"><img src="https://www.gimza.edu.rs/wp-content/uploads/2019/05/b-150x150.jpg"></a>'
+            .'</div></figure></div>'
+        )->html;
+
+        $this->assertSame(
+            '<p>Фотографије са такмичења:</p><p><a href="/storage/clanci/tekst/a.jpg.webp"><img src="/storage/clanci/tekst/a.jpg.webp" alt=""></a>'
+            .'<a href="/storage/clanci/tekst/b.jpg.webp"><img src="/storage/clanci/tekst/b.jpg.webp" alt=""></a></p>',
+            str_replace("\n", '', $html),
+        );
+    }
+
+    public function test_breaks_split_by_a_hidden_comment_or_a_tag_still_count(): void
+    {
+        // Стари текстови: ознака „више“ (<!--more-->) између пасуса, или Enter на граници ознаке.
+        $html = $this->cleaner()->clean(
+            "Краљ му је опростио.\n\n<!--more Cela lekcija-->\n\nПоследњих пет година провео је повучено.\n"
+            ."<strong>\nБеконова филозофија</strong>\nБекон је приметио да је потребна обнова науке."
+        )->html;
+
+        $this->assertSame(
+            '<p>Краљ му је опростио.</p><p>Последњих пет година провео је повучено.</p>'
+            .'<p><strong>Беконова филозофија</strong><br>Бекон је приметио да је потребна обнова науке.</p>',
+            str_replace("\n", '', $html),
+        );
+        $this->assertStringNotContainsString('<!--', $html);
+    }
+
+    public function test_list_items_without_a_list_become_a_list(): void
+    {
+        // Ставке без <ul> (изгубљен у старом уређивачу) стоје у пасусу, једна испод друге.
+        $html = $this->cleaner()->clean(
+            "<p>Честитамо ученицима на постигнутим резултатима.\r\n\t<li>1. Лука Петровић III4 – 115 поена</li>\r\n\r\n"
+            ."\t<li>2. Лука Станишић II1 – 112 поена</li>\r\n</p>\r\n\r\n<p>Крај.</p>"
+        )->html;
+
+        $this->assertSame(
+            '<p>Честитамо ученицима на постигнутим резултатима.</p>'
+            .'<ul><li>1. Лука Петровић III4 – 115 поена</li><li>2. Лука Станишић II1 – 112 поена</li></ul><p>Крај.</p>',
+            str_replace("\n", '', $html),
+        );
+    }
+
+    public function test_indented_lines_keep_their_breaks(): void
+    {
+        // Песма и наслови увучени дугметом за увлачење: редови су у списку без ставки.
+        $html = $this->cleaner()->clean(
+            "<ol>\r\n,,Мали човек али великог срца&#8221;,\r\n\r\nс очима тамним и сјаним,\r\n\r\nкао зрео кестен на киши.</ol>\r\n\r\n\r\n\r\n&nbsp;\r\n\r\n"
+            ."<ul>\r\n<b>ОДЕЉЕЊЕ – IV2 </b>\r\n\r\n<b>Разредни старешина – Здравковић Љубинка</b>\r\n"
+            .'<table><tbody><tr><td>Ученици</td></tr></tbody></table></ul>'
+        )->html;
+
+        $this->assertSame(
+            '<p>,,Мали човек али великог срца”,</p><p>с очима тамним и сјаним,</p><p>као зрео кестен на киши.</p>'
+            .'<p><b>ОДЕЉЕЊЕ – IV2</b></p><p><b>Разредни старешина – Здравковић Љубинка</b></p>'
+            .'<table><tbody><tr><td>Ученици</td></tr></tbody></table>',
+            str_replace("\n", '', $html),
+        );
+    }
+
     public function test_files_from_the_old_novi_address_videos_and_presentations_are_downloaded(): void
     {
         $html = $this->cleaner()->clean(

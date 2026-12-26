@@ -2,7 +2,7 @@
 @if ($paginator->hasPages())
     <nav class="pagination" aria-label="Странице списка">
         @if ($paginator->onFirstPage())
-            <span class="btn btn-secondary btn-sm pagination-step is-disabled"><x-site-icon name="arrow-left" />Претходна</span>
+            <span class="btn btn-secondary btn-sm pagination-step is-disabled" aria-disabled="true"><x-site-icon name="arrow-left" />Претходна</span>
         @else
             <a class="btn btn-secondary btn-sm pagination-step" href="{{ $paginator->previousPageUrl() }}" rel="prev"><x-site-icon name="arrow-left" />Претходна</a>
         @endif
@@ -30,7 +30,7 @@
         @if ($paginator->hasMorePages())
             <a class="btn btn-secondary btn-sm pagination-step" href="{{ $paginator->nextPageUrl() }}" rel="next">Следећа<x-site-icon name="arrow" /></a>
         @else
-            <span class="btn btn-secondary btn-sm pagination-step is-disabled">Следећа<x-site-icon name="arrow" /></span>
+            <span class="btn btn-secondary btn-sm pagination-step is-disabled" aria-disabled="true">Следећа<x-site-icon name="arrow" /></span>
         @endif
     </nav>
 @endif

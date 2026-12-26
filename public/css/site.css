@@ -564,7 +564,8 @@ body.drawer-open{overflow:hidden}
 .exam-grid td{height:58px}
 .exam-grid .grade-row th{position:static;background:var(--bg);color:var(--muted);font-size:var(--fs-xs);font-weight:600;padding-block:6px}
 .exam-grid .is-off{background:repeating-linear-gradient(135deg,var(--bg) 0 6px,var(--line) 6px 7px);color:var(--muted);font-size:var(--fs-xs)}
-.exam-grid .is-past>*{opacity:.55}
+.exam-grid .is-past>*{background:var(--bg);color:var(--muted)}
+.exam-grid .is-past .exam-chip{background:var(--white);box-shadow:inset 0 0 0 1px var(--line)}
 .exam-grid .is-current th{box-shadow:inset 3px 0 0 var(--blue)}
 .exam-grid .day-num{display:block;font-size:var(--fs-xs);color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:2px}
 .exam-chip{display:block;padding:6px var(--s2);border-radius:var(--r-sm);background:var(--blue-50);color:var(--ink);line-height:1.3;box-shadow:inset 0 0 0 1px var(--blue-100)}
@@ -577,7 +578,7 @@ body.drawer-open{overflow:hidden}
 .exam-card{padding:var(--s4);background:var(--white);border:1px solid var(--line);border-radius:var(--r-md)}
 .exam-card+.exam-card{margin-top:var(--s2)}
 .exam-card.is-today{box-shadow:inset 3px 0 0 var(--blue)}
-.exam-card.is-past{opacity:.6}
+.exam-card.is-past{background:var(--bg)}
 .exam-card h3{font-size:var(--fs-base);font-weight:600}
 .exam-card h3 small{margin-left:var(--s1);font-family:var(--body);font-size:var(--fs-sm);font-weight:500;color:var(--muted)}
 .exam-card ul{display:grid;gap:var(--s2);margin-top:var(--s3)}

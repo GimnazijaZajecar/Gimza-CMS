@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Exams\Tables;
 
 use App\Enums\ExamType;
+use App\Filament\Resources\Exams\ExamResource;
 use App\Models\Exam;
 use App\Models\SchoolClass;
 use App\Support\SchoolCalendar;
@@ -86,7 +87,10 @@ class ExamsTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    // Масовно брисање иначе проверава само „сме да брише неке“: професор
+                    // би могао да обрише и туђе провере. Свака изабрана се проверава посебно.
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(fn (Exam $record): bool => ExamResource::canDelete($record)),
                 ]),
             ]);
     }

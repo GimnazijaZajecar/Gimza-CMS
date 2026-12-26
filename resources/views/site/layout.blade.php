@@ -57,7 +57,7 @@
         @include('site.partials.admin-bar')
     @endauth
 
-    <div class="utility">
+    <aside class="utility" aria-label="Контакт школе">
         <div class="wrap">
             <div class="utility-info">
                 <span><x-site-icon name="pin" />{{ $school['address'] }}, {{ $school['town'] }}</span>
@@ -72,7 +72,7 @@
                 </nav>
             @endif
         </div>
-    </div>
+    </aside>
 
     <header class="site-header">
         <div class="wrap">
